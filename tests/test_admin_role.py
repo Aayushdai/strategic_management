@@ -60,6 +60,17 @@ class TestAdminRole(TransactionCase):
         self.assertEqual((rows[self.admin.id]["role_label"], rows[self.manager.id]["role_label"]), ("Admin", "Branch Manager"))
         self.assertFalse(rows[self.head.id]["can_change"])
 
+    def test_role_dialog_sets_an_employees_departments(self):
+        Dashboard = self.Dashboard.with_user(self.head)
+        purchasing = self.env["strategic.department"].search([("code", "=", "purchasing")])
+        row = Dashboard.set_user_role(self.manager.id, "employee", self.branch.id, (self.sales | purchasing).ids)
+        self.assertEqual(set(row["department_ids"]), set((self.sales | purchasing).ids))
+        self.assertIn(self.sales.id, [d["id"] for d in Dashboard.get_role_assignments()["departments"]])
+        Dashboard.set_user_role(self.manager.id, "branch_manager", self.branch.id, self.sales.ids)
+        self.assertEqual(self.manager.strategic_department_ids, self.sales | purchasing, "other roles keep their departments untouched")
+        with self.assertRaises(ValidationError):
+            Dashboard.set_user_role(self.emp.id, "employee", self.branch.id, [0])
+
     def test_only_head_office_changes_roles_and_input_is_checked(self):
         for actor in (self.manager, self.emp, self.admin):
             with self.assertRaises(AccessError, msg=actor.login):

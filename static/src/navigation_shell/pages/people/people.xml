@@ -129,7 +129,7 @@
             <t t-set="rl" t-value="this.state.roles"/>
             <p t-if="this.state.rolesError" class="o_sm_bm_notice is-error" role="alert" t-esc="this.state.rolesError"/>
             <article t-elif="rl" class="o_sm_bm_card is-wide">
-                <div class="o_sm_bm_card_head"><h2>Roles</h2><span class="o_sm_emp_hint">A role is separate from departments; changing it leaves departments as they are.</span></div>
+                <div class="o_sm_bm_card_head"><h2>Roles</h2><span class="o_sm_emp_hint">Departments apply to Employees; other roles keep theirs until they are an Employee again.</span></div>
                 <div class="o_sm_task_table_wrap"><table class="o_sm_task_table">
                     <thead><tr><th>Person</th><th>Role</th><th>Branch</th><th>Departments</th><th class="is-action">Action</th></tr></thead>
                     <tbody><tr t-foreach="rl.people" t-as="person" t-key="person.id">
@@ -148,6 +148,14 @@
                     <div class="o_sm_req_dialog_body">
                         <label>Role<select required="required" t-on-change="(ev) => { rf.role = ev.target.value; }"><option value="">Choose a role</option><option t-foreach="rl.roles" t-as="option" t-key="option.id" t-att-value="option.id" t-att-selected="option.id === rf.role" t-esc="option.name"/></select></label>
                         <label t-if="rf.role === 'branch_manager' or rf.role === 'employee'">Branch<select t-att-required="rf.role === 'branch_manager'" t-on-change="(ev) => { rf.warehouse_id = ev.target.value; }"><option value="">Choose a branch</option><option t-foreach="rl.branches" t-as="branch" t-key="branch.id" t-att-value="branch.id" t-att-selected="('' + branch.id) === rf.warehouse_id" t-esc="branch.name"/></select></label>
+                        <fieldset t-if="rf.role === 'employee'"><legend class="fs-6 fw-semibold mb-2">Departments</legend>
+                            <div class="d-flex flex-wrap gap-3">
+                                <label t-foreach="rl.departments" t-as="department" t-key="department.id" class="form-check mb-0">
+                                    <input type="checkbox" class="form-check-input" t-att-checked="rf.departmentIds.includes(department.id)" t-on-change="(ev) => this.toggleRoleDepartment(department.id, ev.target.checked)"/>
+                                    <span class="form-check-label" t-esc="department.name"/>
+                                </label>
+                            </div>
+                        </fieldset>
                         <p t-if="rf.role === 'admin'" class="o_sm_bm_notice">Admin has no branch or department data. Point of Sale, Inventory, Purchase, Sales, Accounting, Manufacturing and HR app access is set aside while they are Admin, and given back when their role changes.</p>
                     </div>
                     <footer class="o_sm_req_dialog_foot"><button type="submit" class="o_sm_req_btn is-solid" t-att-disabled="this.state.roleSaving">Save</button></footer>

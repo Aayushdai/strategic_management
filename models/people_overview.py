@@ -51,7 +51,7 @@ class StrategicPerformanceDashboardPeople(models.AbstractModel):
         role = self._user_role_name(user)
         return {"id": user.id, "name": user.name, "login": user.login, "role": role or False, "role_label": _ROLE_LABELS.get(role, "No role"),
                 "branch_id": user.strategic_branch_warehouse_id.id, "branch": user.strategic_branch_warehouse_id.display_name or False,
-                "departments": user.strategic_department_ids.mapped("name"), "can_change": user != self.env.user}
+                "department_ids": user.strategic_department_ids.ids, "departments": user.strategic_department_ids.mapped("name"), "can_change": user != self.env.user}
 
     @api.model
     def _role_users(self):
@@ -63,11 +63,13 @@ class StrategicPerformanceDashboardPeople(models.AbstractModel):
         self._require_role_admin()
         return {"people": [self._role_row(user) for user in self._role_users()],
                 "roles": [{"id": key, "name": label} for key, label in _ROLE_LABELS.items()],
+                "departments": [{"id": department.id, "name": department.name} for department in self.env["strategic.department"].sudo().search([], order="sequence, id")],
                 "branches": [{"id": branch.id, "name": branch.display_name} for branch in self.env["stock.warehouse"].search([("company_id", "=", self.env.company.id)], order="name")]}
 
     @api.model
-    def set_user_role(self, user_id, role, warehouse_id=False):
-        """Replace a person's Strategic Management role. Departments are never touched; they apply again if the person returns to Employee."""
+    def set_user_role(self, user_id, role, warehouse_id=False, department_ids=None):
+        """Replace a person's Strategic Management role, and for an Employee their departments when given. Other roles keep their
+        departments untouched; they apply again if the person returns to Employee."""
         self._require_role_admin()
         if role not in _ROLE_GROUPS:
             raise ValidationError("Choose a valid role.")
@@ -91,6 +93,8 @@ class StrategicPerformanceDashboardPeople(models.AbstractModel):
         if branch and role in ("branch_manager", "employee"):
             values["strategic_branch_warehouse_id"] = branch.id
         target.write(values)
+        if role == "employee" and department_ids is not None:
+            self.set_employee_departments(target.id, department_ids)  # same checks as Department Assignment, same transaction
         return self._role_row(target)
 
     @api.model

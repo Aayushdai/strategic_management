@@ -45,7 +45,12 @@ export const peoplePage = {
     },
 
     openRoleForm(person) {
-        this.state.roleForm = { person, role: person.role || "", warehouse_id: person.branch_id ? String(person.branch_id) : "" };
+        this.state.roleForm = { person, role: person.role || "", warehouse_id: person.branch_id ? String(person.branch_id) : "", departmentIds: [...person.department_ids] };
+    },
+
+    toggleRoleDepartment(id, checked) {
+        const ids = this.state.roleForm.departmentIds;
+        this.state.roleForm.departmentIds = checked ? [...ids, id] : ids.filter((value) => value !== id);
     },
 
     async saveRoleForm() {
@@ -53,7 +58,8 @@ export const peoplePage = {
         if (this.state.roleSaving) return;
         this.state.roleSaving = true;
         try {
-            await this.orm.call("strategic.performance.dashboard", "set_user_role", [form.person.id, form.role, form.warehouse_id ? Number(form.warehouse_id) : false]);
+            await this.orm.call("strategic.performance.dashboard", "set_user_role", [form.person.id, form.role, form.warehouse_id ? Number(form.warehouse_id) : false,
+                form.role === "employee" ? form.departmentIds : null]);
             this.notification.add(`Role saved for ${form.person.name}. It applies the next time they open the app.`, { type: "success" });
             this.state.roleForm = null;
             await this.loadRoles();
