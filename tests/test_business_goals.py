@@ -191,10 +191,10 @@ class TestBusinessGoals(TransactionCase):
         self.assertFalse(setup.target_id)
 
     def test_unsupported_area_explains_missing_measure(self):
-        setup, _payload = self._create_goal(area="people")
+        setup, _payload = self._create_goal(area="customers")
         payload = setup.check_readiness()
         self.assertEqual(setup.setup_state, "needs_setup")
-        self.assertIn("No People measures", payload["readiness"][0]["message"])
+        self.assertIn("No Customer measures", payload["readiness"][0]["message"])
 
     # 5, 7, 4, 10, 11 ------------------------------------------------------
     def test_full_flow_reuses_kpi_links_key_result_and_respects_approvals(self):

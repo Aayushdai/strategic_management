@@ -158,6 +158,12 @@ MEASURES = {
                          "template_only": True, "monitor": "negative"},
     "inv_mon_pos_reserved": {"area": "inventory_waste", "label": "Stock held by unfinished POS deliveries", "source_type": "inventory",
                              "template_only": True, "monitor": "pos_reserved"},
+    "pos_food_cost_pct": {"area": "sales_finance", "label": "Food cost as % of net sales", "source_type": "pos",
+                          "unit": "%", "template_only": True},
+    "pos_sales_per_staff_hour": {"area": "people", "label": "Sales per staff hour", "source_type": "pos",
+                                 "unit": "currency", "template_only": True},
+    "inventory_stock_out_products": {"area": "operations", "label": "Products that ran out", "source_type": "inventory",
+                                     "unit": "products", "template_only": True},
     "accounting_overdue_supplier_bills_amount": {"area": "purchasing", "label": "Overdue supplier bills",
                                                  "source_type": "accounting", "unit": "currency", "template_only": True},
 }
@@ -166,9 +172,9 @@ _AREA_GAPS = {
     "sales_finance": "Choose one of the Sales & Finance goal options above.",
     "inventory_waste": "Choose one of the Inventory & Waste goal options above.",
     "purchasing": "Choose one of the Purchasing goal options above.",
-    "people": "No People measures exist yet.",
+    "people": "Choose one of the People goal options above.",
     "customers": "No Customer measures exist yet.",
-    "operations": "No Operations measures exist yet.",
+    "operations": "Choose one of the Operations goal options above.",
 }
 
 _SETUP_STATES = [

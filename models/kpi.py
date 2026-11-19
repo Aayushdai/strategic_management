@@ -12,10 +12,13 @@ _ACCOUNTING_CALCULATIONS = {
 }
 # Business-goal measures that are not product quantities: unit rule and "no product" are enforced.
 _MONETARY_CALCULATIONS = {"purchase_confirmed_amount", "purchase_outstanding_amount", "accounting_overdue_supplier_bills_amount",
-                          "inventory_waste_cost_amount", "pos_net_sales", "pos_average_order_value", "accounting_total_expenses"}
+                          "inventory_waste_cost_amount", "pos_net_sales", "pos_average_order_value", "accounting_total_expenses",
+                          "pos_sales_per_staff_hour"}
 _PERCENT_CALCULATIONS = {"purchase_top_supplier_share_pct", "purchase_on_time_delivery_count_pct", "inventory_waste_cost_to_sales_pct",
                          "pos_sales_growth_pct", "accounting_expense_to_income_pct", "inventory_recipe_coverage_pct",
-                         "inventory_count_plan_completion_pct"}
+                         "inventory_count_plan_completion_pct", "pos_food_cost_pct"}
+# Counts of products, across products.
+_COUNT_CALCULATIONS = {"inventory_stock_out_products"}
 # Amounts in company currency for one tracked product.
 _PRODUCT_MONEY_CALCULATIONS = {"inventory_recorded_waste_cost", "pos_product_net_sales", "inventory_closing_stock_value"}
 # Prices per unit: company currency per the product's base unit ("Rs/kg"); purchase cost and selling price stay separate.
@@ -68,6 +71,9 @@ _SOURCE_CALCULATIONS = {
     "inventory_count_plan_completion_pct": "inventory",
     "inventory_waste_recording_pct": "inventory",
     "inventory_ingredient_use_difference_quantity": "inventory",
+    "pos_food_cost_pct": "pos",
+    "pos_sales_per_staff_hour": "pos",
+    "inventory_stock_out_products": "inventory",
 }
 
 
@@ -85,6 +91,12 @@ def _validate_calculation_contract(env, source_type, calculation_type, product_i
             raise ValidationError("Supplier On-Time Delivery must use the % unit.")
         if product_id:
             raise ValidationError("Supplier On-Time Delivery is calculated across eligible purchase lines and must not select one tracked product.")
+        return
+    if calculation_type in _COUNT_CALCULATIONS:
+        if product_id:
+            raise ValidationError("This measure counts products and must not select one tracked product.")
+        if (unit or "").strip() != "products":
+            raise ValidationError("This measure must use the 'products' unit.")
         return
     if calculation_type in _PERCENT_CALCULATIONS or calculation_type in _DAYS_CALCULATIONS:
         expected = "%" if calculation_type in _PERCENT_CALCULATIONS else "days"
@@ -223,6 +235,9 @@ KPI_CALCULATION_TYPES = [
     ("purchase_average_unit_price", "Average Purchase Price per Unit"),
     ("pos_average_unit_price", "Average Selling Price per Unit (POS)"),
     ("inventory_closing_stock_value", "Closing Stock Value of a Product"),
+    ("pos_food_cost_pct", "Food Cost as % of Net POS Sales"),
+    ("pos_sales_per_staff_hour", "POS Net Sales per Staff Hour"),
+    ("inventory_stock_out_products", "Products That Ran Out of Stock"),
 ]
 
 
