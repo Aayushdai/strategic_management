@@ -284,8 +284,8 @@ class TestBranchOperations(TransactionCase):
             self.assertNotIn(figure, ops[key], "%s shows no figure rather than zero" % key)
             self.assertTrue(ops[key]["messages"], "%s says why" % key)
 
-    def test_manager_without_inventory_rights_sees_own_branch_reorder_rules_only(self):
-        # Like a real branch manager account: Point of Sale user only, so Odoo's reorder rules are not readable directly.
+    def test_manager_sees_and_edits_own_branch_reorder_rules_only(self):
+        # The Branch Manager role brings Inventory / User (2026-11-19); the branch restriction still applies.
         ref = self.env.ref
         pos_only = self.env["res.users"].with_context(no_reset_password=True).create({
             "name": "ops_pos_manager", "login": "ops_pos_manager", "email": "ops_pos_manager@example.com", "tz": "UTC",
@@ -297,7 +297,7 @@ class TestBranchOperations(TransactionCase):
             Orderpoint.create({"product_id": self.coffee.id, "warehouse_id": branch.id, "location_id": branch.lot_stock_id.id,
                                "product_min_qty": 25.0, "product_max_qty": 40.0})
         self._receive(self.branch1, 21.0, "2001-03-05")
-        # Read-only, own branch only: the other branch's rule stays invisible and nothing is editable.
+        # Own branch only: the other branch's rule stays invisible; editing rules needs Inventory / Administrator (Odoo standard).
         visible = Orderpoint.with_user(pos_only).search([("product_id", "=", self.coffee.id)])
         self.assertEqual(visible.warehouse_id, self.branch1)
         with self.assertRaises(AccessError):

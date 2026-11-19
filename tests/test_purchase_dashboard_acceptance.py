@@ -370,8 +370,11 @@ class TestPurchaseDashboardAcceptance(TransactionCase):
         self.assertEqual(order.order_line.with_user(self.BranchA).read(["product_qty"])[0]["product_qty"], 20.0)
         if self.WarehouseB != self.WarehouseA:
             self.assertFalse(Order.with_user(self.BranchB).search([("id", "=", order.id)]), "another branch: not visible")
-        with self.assertRaises(AccessError):
-            order.with_user(self.BranchA).write({"notes": "changed by a manager"})
+            self.assertFalse(order.order_line.with_user(self.BranchB).search([("order_id", "=", order.id)]), "nor its lines")
+            with self.assertRaises(AccessError):
+                order.with_user(self.BranchB).write({"note": "changed by another branch"})
+        # Purchase / User comes with the Branch Manager role (2026-11-19): their own branch's orders are editable.
+        order.with_user(self.BranchA).write({"note": "changed by a manager"})
         today = fields.Date.context_today(self.env.user)
         data = self.env["strategic.performance.dashboard"].with_user(self.BranchA).get_purchasing_overview_data(
             fields.Date.to_string(today.replace(day=1)), fields.Date.to_string(today), False)

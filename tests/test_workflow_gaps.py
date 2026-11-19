@@ -98,10 +98,10 @@ class TestWorkflowGaps(TransactionCase):
         with self.assertRaises(ValidationError):
             Task.with_user(self.head).set_employee_position(self.emp.id, "   ")
 
-    # ------------------------------------------------------------------ Branch Manager without Purchase rights
-    def test_purchasing_without_purchase_rights_shows_own_branch(self):
-        # Decision 2026-11-13: every Branch Manager reads their own branch's purchases, read-only (ir.access.csv).
-        self.assertFalse(self.manager1.has_group("purchase.group_purchase_user"))
+    # ------------------------------------------------------------------ Branch Manager purchasing
+    def test_purchasing_shows_own_branch(self):
+        # Decision 2026-11-19: the Branch Manager role brings Purchase / User, kept to their own branch (res_users).
+        self.assertTrue(self.manager1.has_group("purchase.group_purchase_user"))
         today = fields.Date.to_string(fields.Date.context_today(self.env.user))
         data = self.env["strategic.performance.dashboard"].with_user(self.manager1).with_company(self.company).get_purchasing_overview_data(today, today)
         self.assertTrue(data["available"], "own branch figures, without Purchase rights")

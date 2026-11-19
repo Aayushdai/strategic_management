@@ -205,7 +205,8 @@ class TestAdminRole(TransactionCase):
         self._set(self.manager, "admin")
         self._set(self.manager, "branch_manager")
         self.assertFalse(self.manager.has_group("point_of_sale.group_pos_user"), "never had it, so it is not given")
-        self.assertFalse(self.manager.has_group("stock.group_stock_user"))
+        self.assertTrue(self.manager.has_group("stock.group_stock_user"), "comes with the Branch Manager role")
+        self.assertTrue(self.manager.has_group("purchase.group_purchase_user"), "comes with the Branch Manager role")
         pos = self.env.ref("point_of_sale.group_pos_user")
         self.emp.group_ids = [(4, pos.id)]
         self._set(self.emp, "admin")

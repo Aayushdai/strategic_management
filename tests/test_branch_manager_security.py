@@ -241,10 +241,13 @@ class TestBranchManagerPos(TransactionCase):
         values = {"picking_type_id": self.branch1.int_type_id.id, "location_id": self.branch1.lot_stock_id.id, "location_dest_id": self.branch2.lot_stock_id.id,
                   "move_ids": [(0, 0, {"product_id": self.beans.id, "product_uom_qty": 3, "uom_id": self.beans.uom_id.id,
                                        "location_id": self.branch1.lot_stock_id.id, "location_dest_id": self.branch2.lot_stock_id.id})]}
-        # A POS-only manager or cashier cannot start a transfer: it is not a POS operation type.
-        for user in (self.manager1, self.cashier1):
-            with self.assertRaises(AccessError, msg=user.login):
-                self.env["stock.picking"].with_user(user).create(dict(values, move_ids=[]))
+        # A cashier cannot start a transfer: it is not a POS operation type.
+        with self.assertRaises(AccessError):
+            self.env["stock.picking"].with_user(self.cashier1).create(dict(values, move_ids=[]))
+        # A manager (Inventory / User comes with the role) can, but only from their own branch.
+        with self.assertRaises(AccessError):
+            self.env["stock.picking"].with_user(self.manager1).create(dict(values, picking_type_id=self.branch2.int_type_id.id,
+                                                                           location_id=self.branch2.lot_stock_id.id, location_dest_id=self.branch1.lot_stock_id.id, move_ids=[]))
         picking = self.env["stock.picking"].with_user(warehouse_manager).create(values)
         picking.action_confirm()
         picking.move_ids.quantity = 3

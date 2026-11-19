@@ -117,7 +117,8 @@ class TestPeopleDashboard(TransactionCase):
         picking = self.env["stock.picking"].sudo().search([], limit=1)
         if picking:
             manager = self.env["strategic.performance.dashboard"].with_user(self.ManagerA)
-            self.assertEqual(manager._can_open_record("stock.picking", picking.id), self.ManagerA.has_group("stock.group_stock_user"))
+            expected = self.ManagerA.has_group("stock.group_stock_user") and picking.with_user(self.ManagerA).has_access("read")
+            self.assertEqual(manager._can_open_record("stock.picking", picking.id), expected)
 
     def test_missing_attendance_app_is_reported_not_fabricated(self):
         if "hr.attendance" in self.env.registry.models:

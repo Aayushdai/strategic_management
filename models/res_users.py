@@ -4,6 +4,9 @@ from odoo.exceptions import ValidationError
 _NOTHING = [("id", "=", False)]
 # Restricted for the Admin role only; every other role keeps what its groups allow on these.
 _ADMIN_ONLY_RESTRICTED = {"purchase.order", "purchase.order.line", "stock.warehouse", "stock.lot", "sale.order", "sale.order.line", "sale.report"}
+# A Branch Manager holds Purchase / Inventory User, whose own rules see every branch: these keep them to their branch.
+_MANAGER_BRANCH_FIELD = {"purchase.order": "picking_type_id.warehouse_id", "purchase.order.line": "order_id.picking_type_id.warehouse_id",
+                         "stock.warehouse.orderpoint": "warehouse_id"}
 _ADMIN_GROUP = "strategic_management.group_strategic_admin"
 # Rights to operational apps: set aside on becoming Admin, and the only rights changed on leaving it.
 _OPERATIONAL_GROUPS = (
@@ -143,7 +146,11 @@ class ResUsers(models.Model):
         """
         if self.has_group("strategic_management.group_strategic_admin"):
             return [("user_id", "=", self.id)] if model_name in ("hr.employee", "hr.employee.public") else _NOTHING
-        if model_name in _ADMIN_ONLY_RESTRICTED:
+        if model_name in _MANAGER_BRANCH_FIELD and self.has_group("strategic_management.group_strategic_branch_manager") \
+                and not self.has_group("strategic_management.group_strategic_head_office_manager"):
+            branch = self._strategic_access_branch()
+            return [(_MANAGER_BRANCH_FIELD[model_name], "=", branch.id)] if branch else _NOTHING
+        if model_name in _ADMIN_ONLY_RESTRICTED or model_name == "stock.warehouse.orderpoint":
             return []
         if not self.has_group("strategic_management.group_strategic_employee") \
                 or self.has_group("strategic_management.group_strategic_head_office_manager"):
