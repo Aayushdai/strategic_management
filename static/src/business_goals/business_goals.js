@@ -231,6 +231,8 @@ export class BusinessGoalsAction extends Component {
             + (bucket.value === 0 ? " is-zero" : "") + (this.isSelectedBucket(goal, bucket) ? " is-selected" : "");
     }
 
+    hasRecords(timeline) { return timeline.buckets.some((bucket) => bucket.records); }
+
     bucketHeight(bucket) {
         return bucket.height ? Math.max(bucket.height, 4) : 0;
     }

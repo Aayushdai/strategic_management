@@ -3,10 +3,14 @@ from odoo.exceptions import ValidationError
 
 _NOTHING = [("id", "=", False)]
 # Restricted for the Admin role only; every other role keeps what its groups allow on these.
-_ADMIN_ONLY_RESTRICTED = {"purchase.order", "purchase.order.line", "stock.warehouse", "stock.lot", "sale.order", "sale.order.line", "sale.report"}
+_ADMIN_ONLY_RESTRICTED = {"stock.warehouse", "sale.order", "sale.order.line", "sale.report"}
 # A Branch Manager holds Purchase / Inventory User, whose own rules see every branch: these keep them to their branch.
 _MANAGER_BRANCH_FIELD = {"purchase.order": "picking_type_id.warehouse_id", "purchase.order.line": "order_id.picking_type_id.warehouse_id",
                          "stock.warehouse.orderpoint": "warehouse_id"}
+_DEPARTMENT_APP_GROUPS = {
+    "inventory": "stock.group_stock_user",
+    "purchasing": "purchase.group_purchase_user",
+}
 _ADMIN_GROUP = "strategic_management.group_strategic_admin"
 # Rights to operational apps: set aside on becoming Admin, and the only rights changed on leaving it.
 _OPERATIONAL_GROUPS = (
@@ -84,12 +88,30 @@ class ResUsers(models.Model):
         return users
 
     def write(self, vals):
-        if "group_ids" not in vals:
-            return super().write(vals)
-        before = self._strategic_admin_snapshot()
+        before = self._strategic_admin_snapshot() if "group_ids" in vals else {}
         result = super().write(vals)
-        self._strategic_apply_admin_change(before)
+        if before:
+            self._strategic_apply_admin_change(before)
+        if "strategic_department_ids" in vals:
+            self._sync_department_app_groups()
         return result
+
+    def _sync_department_app_groups(self):
+        """Keep native app menus in step with an Employee's department assignments."""
+        for user in self.sudo().filtered(lambda user: user.has_group(
+                "strategic_management.group_strategic_employee") and not user.has_group(
+                    "strategic_management.group_strategic_branch_manager")):
+            departments = set(user.strategic_department_ids.mapped("code"))
+            commands = []
+            for department, xmlid in _DEPARTMENT_APP_GROUPS.items():
+                group = self.env.ref(xmlid)
+                if department in departments and group not in user.group_ids:
+                    commands.append((4, group.id))
+                elif department not in departments and group in user.group_ids:
+                    commands.append((3, group.id))
+            if commands:
+                # Bypass this override: department membership already changed, so no recursive sync is needed.
+                super(ResUsers, user).write({"group_ids": commands})
 
     @api.constrains("strategic_department_ids")
     def _check_strategic_departments(self):
@@ -150,7 +172,7 @@ class ResUsers(models.Model):
                 and not self.has_group("strategic_management.group_strategic_head_office_manager"):
             branch = self._strategic_access_branch()
             return [(_MANAGER_BRANCH_FIELD[model_name], "=", branch.id)] if branch else _NOTHING
-        if model_name in _ADMIN_ONLY_RESTRICTED or model_name == "stock.warehouse.orderpoint":
+        if model_name in _ADMIN_ONLY_RESTRICTED:
             return []
         if not self.has_group("strategic_management.group_strategic_employee") \
                 or self.has_group("strategic_management.group_strategic_head_office_manager"):
@@ -168,6 +190,12 @@ class ResUsers(models.Model):
         if not branch:
             return _NOTHING
         departments = self.sudo().strategic_department_ids.mapped("code")
+        if model_name == "stock.lot":
+            return [("quant_ids.location_id", "child_of", branch.view_location_id.id)] if "inventory" in departments else _NOTHING
+        if model_name in _MANAGER_BRANCH_FIELD:
+            allowed = ("purchasing" in departments if model_name.startswith("purchase.")
+                       else "inventory" in departments)
+            return [(_MANAGER_BRANCH_FIELD[model_name], "=", branch.id)] if allowed else _NOTHING
         if model_name == "product.supplierinfo":
             return [] if manager or "purchasing" in departments else _NOTHING
         if model_name in _POS_PATH:
@@ -180,7 +208,7 @@ class ResUsers(models.Model):
             if self.has_group("stock.group_stock_user") or (manager and self.has_group("purchase.group_purchase_user")):
                 return self._strategic_stock_domain(model_name, branch)
             return pos_only
-        return self._strategic_stock_domain(model_name, branch) if manager or "inventory" in departments else pos_only
+        return self._strategic_stock_domain(model_name, branch) if manager or "inventory" in departments or "purchasing" in departments else pos_only
 
 
 

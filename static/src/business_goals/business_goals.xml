@@ -56,17 +56,15 @@
                         </div>
                         <div class="o_sm_bg_rows">
                             <div t-foreach="this.progressGoals" t-as="goal" t-key="goal.objective_id" class="o_sm_bg_row o_sm_bg_progress_row">
-                                <span class="o_sm_bg_area_icon"><i class="oi" t-att-data-icon="this.areaIcon(goal)"/></span>
-                                <div class="o_sm_bg_row_text"><strong t-att-title="goal.title" t-esc="goal.title"/><small><t t-esc="goal.area_label"/> · <t t-esc="goal.scope"/></small></div>
-                                <div class="o_sm_bg_row_bar" t-att-title="goal.current + ' / ' + (goal.target or 'Not set')"><t t-call="strategic_management.GoalBar" bar="goal.bar" showLabel="true"/></div>
-                                <span t-att-class="'o_sm_bg_badge ' + this.statusClass(goal.tone)" t-att-title="goal.status" t-esc="goal.status"/>
-                                <button type="button" class="o_sm_bg_text_button" t-on-click="() => this.openGoal(goal.objective_id)">View →</button>
+                                <span class="o_sm_bg_area_icon" t-att-title="goal.area_label"><i class="oi" t-att-data-icon="this.areaIcon(goal)"/></span>
+                                <div class="o_sm_bg_row_text"><button type="button" class="o_sm_bg_row_title" t-att-title="goal.title" t-on-click="() => this.openGoal(goal.objective_id)" t-esc="goal.title"/><small t-if="goal.scope_kind !== 'organization'" t-esc="goal.scope"/></div>
+                                <div class="o_sm_bg_row_bar" t-att-title="goal.bar and goal.bar.label"><t t-call="strategic_management.GoalBar" bar="goal.bar" showLabel="false"/></div>
+                                <span t-att-class="'o_sm_bg_badge ' + this.statusClass(goal.tone)" t-esc="goal.status"/>
                             </div>
                             <div t-if="!this.progressGoals.length" class="o_sm_bg_empty_row"><strong>No measured objectives yet</strong><span>Objectives without valid data are listed under Needs Attention, not ranked at 0%.</span></div>
                         </div>
                         <div class="o_sm_bg_card_footer_row">
-                            <small>Ranked only when a valid measurement exists; missing data is never shown as 0%.</small>
-                            <button t-if="this.progressCount > 3" type="button" class="o_sm_bg_text_button" t-on-click="() => this.toggle('showAllProgress')"><t t-esc="this.state.showAllProgress ? 'Show top 3' : 'View all objectives →'"/></button>
+                            <button t-if="this.progressCount > 3" type="button" class="o_sm_bg_text_button ms-auto" t-on-click="() => this.toggle('showAllProgress')"><t t-esc="this.state.showAllProgress ? 'Show top 3' : 'View all objectives →'"/></button>
                         </div>
                     </section>
 
@@ -77,10 +75,11 @@
                         </div>
                         <div class="o_sm_bg_rows">
                             <div t-foreach="this.attentionGoals" t-as="goal" t-key="goal.objective_id" class="o_sm_bg_row o_sm_bg_attention_row">
-                                <span class="o_sm_bg_area_icon"><i class="oi" t-att-data-icon="this.areaIcon(goal)"/></span>
-                                <div class="o_sm_bg_row_text"><strong t-att-title="goal.title" t-esc="goal.title"/><small><t t-esc="goal.area_label"/> · <t t-esc="goal.scope"/></small><small class="o_sm_bg_row_reason" t-att-title="goal.reason or this.nextStep(goal)" t-esc="goal.reason or this.nextStep(goal) or 'A valid measurement and target must be set up before progress can be calculated.'"/><div t-if="goal.bar" class="o_sm_bg_row_bar is-inline"><t t-call="strategic_management.GoalBar" bar="goal.bar" showLabel="false"/><small t-if="goal.target">Target: <t t-esc="goal.target"/></small></div></div>
-                                <span t-att-class="'o_sm_bg_badge ' + this.statusClass(goal.tone)" t-att-title="goal.status" t-esc="goal.status"/>
-                                <button type="button" class="o_sm_bg_text_button" t-on-click="() => this.openGoal(goal.objective_id)">View →</button>
+                                <span class="o_sm_bg_area_icon" t-att-title="goal.area_label"><i class="oi" t-att-data-icon="this.areaIcon(goal)"/></span>
+                                <!-- A missed goal's status already says the result and target; only goals still being set up need a next step. -->
+                                <t t-set="why" t-value="goal.reason or (goal.category === 'setup' ? (this.nextStep(goal) or 'A valid measurement and target must be set up before progress can be calculated.') : '')"/>
+                                <div class="o_sm_bg_row_text"><button type="button" class="o_sm_bg_row_title" t-att-title="goal.title" t-on-click="() => this.openGoal(goal.objective_id)" t-esc="goal.title"/><small t-if="goal.scope_kind !== 'organization'" t-esc="goal.scope"/><small t-if="why" class="o_sm_bg_row_reason" t-att-title="why" t-esc="why"/><div t-if="goal.bar" class="o_sm_bg_row_bar is-inline"><t t-call="strategic_management.GoalBar" bar="goal.bar" showLabel="false"/><small t-if="goal.target and goal.category !== 'missed'">Target: <t t-esc="goal.target"/></small></div></div>
+                                <span t-att-class="'o_sm_bg_badge ' + this.statusClass(goal.tone)" t-esc="goal.status"/>
                             </div>
                             <div t-if="!this.attentionGoals.length" class="o_sm_bg_empty_row"><strong>Nothing needs attention</strong><span>All listed objectives have measurement data.</span></div>
                         </div>
@@ -92,14 +91,14 @@
                     <div class="o_sm_bg_rows">
                         <div t-foreach="this.monitoringGoals" t-as="goal" t-key="goal.objective_id" class="o_sm_bg_monitor_item">
                         <div class="o_sm_bg_row o_sm_bg_monitor_row">
-                            <span class="o_sm_bg_area_icon"><i class="oi" t-att-data-icon="this.areaIcon(goal)"/></span>
-                            <div class="o_sm_bg_row_text"><strong t-att-title="goal.title" t-esc="goal.title"/><small><t t-esc="goal.area_label"/> · <t t-esc="goal.scope"/></small></div>
+                            <span class="o_sm_bg_area_icon" t-att-title="goal.area_label"><i class="oi" t-att-data-icon="this.areaIcon(goal)"/></span>
+                            <div class="o_sm_bg_row_text"><button type="button" class="o_sm_bg_row_title" t-att-title="goal.title" t-on-click="() => this.openGoal(goal.objective_id)" t-esc="goal.title"/><small t-if="goal.scope_kind !== 'organization'" t-esc="goal.scope"/></div>
                             <div class="o_sm_bg_row_text"><span t-esc="goal.monitor.title"/><small t-esc="goal.monitor.period_label"/></div>
                             <strong class="o_sm_bg_row_value" t-esc="goal.current"/>
-                            <button type="button" class="o_sm_bg_text_button" t-on-click="() => this.openGoal(goal.objective_id)">View →</button>
                         </div>
                         <t t-set="tl" t-value="goal.monitor and goal.monitor.timeline"/>
-                        <div t-if="tl and tl.status === 'ok'" class="o_sm_bg_timeline">
+                        <!-- No records in any interval: the value says it all, so no empty chart. -->
+                        <div t-if="tl and tl.status === 'ok' and this.hasRecords(tl)" class="o_sm_bg_timeline">
                             <div class="o_sm_bg_tl_bars" role="group" t-att-aria-label="tl.caption">
                                 <button t-foreach="tl.buckets" t-as="bucket" t-key="bucket.key" type="button" t-att-class="this.bucketClass(goal, bucket)"
                                         t-att-disabled="bucket.future" t-att-title="bucket.range_label + ': ' + bucket.display"
@@ -107,7 +106,7 @@
                                         t-on-click="() => this.selectMonitorBucket(goal, bucket, tl.granularity)"><span t-att-style="'height:' + this.bucketHeight(bucket) + '%'"/></button>
                             </div>
                             <div class="o_sm_bg_tl_axis"><span t-esc="tl.buckets[0].label"/><span t-if="tl.buckets.length > 2" t-esc="tl.buckets[Math.floor(tl.buckets.length / 2)].label"/><span t-esc="tl.buckets[tl.buckets.length - 1].label"/></div>
-                            <small class="o_sm_bg_tl_caption"><t t-esc="tl.caption"/> · <t t-esc="tl.note"/> Click an interval for its records.</small>
+                            <small class="o_sm_bg_tl_caption"><t t-esc="tl.caption"/><t t-if="tl.note"> · <t t-esc="tl.note"/></t> · Click a bar for its records.</small>
                         </div>
                         <div t-elif="tl and tl.status === 'snapshot'" class="o_sm_bg_timeline is-snapshot">
                             <button type="button" t-att-class="'o_sm_bg_tl_snapshot' + (this.state.monitorSnapshot === goal.objective_id ? ' is-selected' : '')" t-att-aria-expanded="this.state.monitorSnapshot === goal.objective_id ? 'true' : 'false'" t-on-click="() => this.toggleMonitorSnapshot(goal)"><span>Now</span><strong t-esc="goal.current"/></button>
@@ -120,7 +119,7 @@
                             <div class="o_sm_bg_table_wrap"><table class="o_sm_bg_table o_sm_bg_tl_table"><thead><tr><th t-foreach="goal.monitor.table.headers" t-as="header" t-key="header_index" t-esc="header"/></tr></thead>
                                 <tbody><tr t-foreach="goal.monitor.table.rows.slice(0, 20)" t-as="row" t-key="row.key"><td t-foreach="row.cells" t-as="cell" t-key="cell_index" t-esc="cell"/></tr>
                                 <tr t-if="!goal.monitor.table.rows.length"><td t-att-colspan="goal.monitor.table.headers.length">Nothing to list.</td></tr></tbody></table></div>
-                            <small t-if="goal.monitor.table.rows.length > 20" class="o_sm_bg_tl_caption">Showing 20 of <t t-esc="goal.monitor.table.rows.length"/> rows; View → shows them all.</small>
+                            <small t-if="goal.monitor.table.rows.length > 20" class="o_sm_bg_tl_caption">Showing 20 of <t t-esc="goal.monitor.table.rows.length"/> rows; open the goal to see them all.</small>
                         </section>
 
                         <t t-set="md" t-value="this.state.monitorDetail"/>
@@ -176,12 +175,10 @@
                     </div>
                     <div t-if="this.targetMissedGoals.length" class="o_sm_bg_rows">
                         <div t-foreach="this.targetMissedGoals" t-as="goal" t-key="goal.objective_id" class="o_sm_bg_row o_sm_bg_missed_row">
-                            <span class="o_sm_bg_area_icon"><i class="oi" t-att-data-icon="this.areaIcon(goal)"/></span>
-                            <div class="o_sm_bg_row_text"><strong t-att-title="goal.title" t-esc="goal.title"/><small><t t-esc="goal.area_label"/> · <t t-esc="goal.scope"/></small></div>
-                            <div class="o_sm_bg_row_text"><span><t t-esc="goal.current"/> / <t t-esc="goal.target or 'Not set'"/></span><small>Period ended <t t-esc="this.formatDate(this.periodEnd(goal))"/></small></div>
-                            <div class="o_sm_bg_row_bar"><t t-call="strategic_management.GoalBar" bar="goal.bar" showLabel="true"/></div>
-                            <span class="o_sm_bg_badge is-bad">Target missed</span>
-                            <button type="button" class="o_sm_bg_text_button" t-on-click="() => this.openGoal(goal.objective_id)">Review →</button>
+                            <span class="o_sm_bg_area_icon" t-att-title="goal.area_label"><i class="oi" t-att-data-icon="this.areaIcon(goal)"/></span>
+                            <div class="o_sm_bg_row_text"><button type="button" class="o_sm_bg_row_title" t-att-title="goal.title" t-on-click="() => this.openGoal(goal.objective_id)" t-esc="goal.title"/><small>Ended <t t-esc="this.formatDate(this.periodEnd(goal))"/><t t-if="goal.scope_kind !== 'organization'"> · <t t-esc="goal.scope"/></t></small></div>
+                            <div class="o_sm_bg_row_text"><span><t t-esc="goal.current"/> / <t t-esc="goal.target or 'Not set'"/></span></div>
+                            <div class="o_sm_bg_row_bar" t-att-title="goal.bar and goal.bar.label"><t t-call="strategic_management.GoalBar" bar="goal.bar" showLabel="false"/></div>
                         </div>
                     </div>
                     <div t-else="" class="o_sm_bg_missed_empty">
@@ -511,7 +508,7 @@
         </div>
         <div t-elif="bar" class="o_sm_bg_bar" role="img" t-att-aria-label="bar.label">
             <div class="o_sm_bg_mini_progress"><span t-att-class="'is-' + bar.tone" t-att-style="'width:' + bar.bar + '%'"/></div>
-            <strong t-att-class="'is-' + bar.tone"><t t-esc="bar.pct"/>%<t t-if="bar.tone === 'exceeded'"> ⚠</t></strong>
+            <strong t-att-class="'is-' + bar.tone"><t t-esc="bar.pct"/>%<t t-if="bar.kind === 'usage'"> used</t><t t-if="bar.tone === 'exceeded'"> ⚠</t></strong>
         </div>
         <small t-if="bar and showLabel and bar.kind !== 'waiting'" class="o_sm_bg_bar_label" t-esc="bar.label"/>
         <span t-if="!bar" class="o_sm_bg_bar_none">Not measured</span>

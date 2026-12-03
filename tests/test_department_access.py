@@ -1,4 +1,4 @@
-"""Phase 9A: Head Office assigns Employees to multiple operational departments. Membership grants nothing yet."""
+"""Head Office assigns Employees to operational departments and branch-scoped native app access."""
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -35,6 +35,9 @@ class TestDepartmentAssignment(TransactionCase):
         cls.manager2 = user("dep_manager2", manager, cls.branch2)
         cls.emp = user("dep_employee", employee, cls.branch1)
         cls.emp2 = user("dep_employee2", employee, cls.branch2)
+        # An Employee has a branch for direct access only through a linked hr.employee (res_users._strategic_access_branch).
+        for account in (cls.emp, cls.emp2):
+            cls.env["hr.employee"].sudo().create({"name": account.name, "user_id": account.id, "company_id": cls.company.id})
         cls.no_branch = user("dep_no_branch", employee)
         cls.foreign = user("dep_foreign", employee, cls.other_branch, cls.other_company)
         cls.no_group = user("dep_no_group", False, cls.branch1)
@@ -64,10 +67,16 @@ class TestDepartmentAssignment(TransactionCase):
         self.assertEqual(self.emp.strategic_department_ids, self.sales)
         self._assign(self.emp, self.sales, self.inventory, self.purchasing)
         self.assertEqual(self.emp.strategic_department_ids, self.sales | self.inventory | self.purchasing)
+        self.assertTrue(self.emp.has_group("stock.group_stock_user"))
+        self.assertTrue(self.emp.has_group("purchase.group_purchase_user"))
         self._assign(self.emp, self.sales, self.purchasing)
         self.assertEqual(self.emp.strategic_department_ids, self.sales | self.purchasing, "the other assignments stay")
+        self.assertFalse(self.emp.has_group("stock.group_stock_user"))
+        self.assertTrue(self.emp.has_group("purchase.group_purchase_user"))
         self._assign(self.emp)
         self.assertFalse(self.emp.strategic_department_ids)
+        self.assertFalse(self.emp.has_group("stock.group_stock_user"))
+        self.assertFalse(self.emp.has_group("purchase.group_purchase_user"))
 
     def test_a_department_holds_many_employees_independently(self):
         self._assign(self.emp, self.sales)
@@ -88,23 +97,69 @@ class TestDepartmentAssignment(TransactionCase):
         task = self.env["strategic.branch.task"].browse(task_row["id"])
         task.with_user(self.emp).action_start()
         messages = task.message_ids
-        groups, partner = self.emp.group_ids, self.emp.partner_id
+        groups = self.emp.group_ids - (self.env.ref("stock.group_stock_user") | self.env.ref("purchase.group_purchase_user"))
+        partner = self.emp.partner_id
         users, employees = self.env["res.users"].search_count([]), self.env["hr.employee"].sudo().search_count([])
         self._assign(self.emp, self.sales, self.inventory, self.purchasing)
-        self.assertEqual(self.emp.group_ids, groups, "no Odoo group is granted")
+        self.assertEqual(self.emp.group_ids - (self.env.ref("stock.group_stock_user") | self.env.ref("purchase.group_purchase_user")), groups,
+                         "department assignment changes no unrelated role or app groups")
         self.assertEqual(self.Dashboard.with_user(self.emp)._strategic_role(), "employee")
         self.assertEqual(self.emp.strategic_branch_warehouse_id, self.branch1)
         self.assertEqual(self.emp.partner_id, partner)
         self.assertEqual((task.assigned_user_id, task.state, task.message_ids), (self.emp, "in_progress", messages))
         self.assertEqual((users, employees), (self.env["res.users"].search_count([]), self.env["hr.employee"].sudo().search_count([])))
 
-    def test_assignment_grants_no_data_access(self):
-        self._assign(self.emp, self.sales, self.inventory, self.purchasing)
-        dashboard = self.Dashboard.with_user(self.emp)
-        self.assertIs(dashboard.get_business_overview_data()["sales"], False)
-        self.assertFalse(dashboard.get_inventory_waste_data()["available"])
-        self.assertFalse(dashboard.get_purchasing_overview_data()["available"])
-        for model in ("pos.order", "purchase.order", "stock.picking"):
+    def test_assignment_grants_only_the_assigned_branch_apps(self):
+        stock = self.env.ref("stock.group_stock_user")
+        purchase = self.env.ref("purchase.group_purchase_user")
+        self._assign(self.emp, self.inventory)
+        self.assertIn(stock, self.emp.group_ids)
+        self.assertNotIn(purchase, self.emp.group_ids)
+        self.assertTrue(self.emp.has_group("stock.group_stock_user"))
+        self.assertFalse(self.emp.has_group("purchase.group_purchase_user"))
+        self.assertEqual(self.emp._strategic_access_domain("stock.picking", "read"),
+                         [("picking_type_id.warehouse_id", "=", self.branch1.id)])
+        self.assertEqual(self.emp._strategic_access_domain("purchase.order", "read"), [("id", "=", False)])
+
+        self._assign(self.emp, self.purchasing)
+        self.assertNotIn(stock, self.emp.group_ids)
+        self.assertIn(purchase, self.emp.group_ids)
+        self.assertEqual(self.emp._strategic_access_domain("purchase.order", "read"),
+                         [("picking_type_id.warehouse_id", "=", self.branch1.id)])
+        self.assertEqual(self.emp._strategic_access_domain("purchase.order", "write"),
+                         [("picking_type_id.warehouse_id", "=", self.branch1.id)])
+        self.assertEqual(self.emp._strategic_access_domain("stock.picking", "read"),
+                         [("picking_type_id.warehouse_id", "=", self.branch1.id)])
+        self._assign(self.emp2, self.purchasing)
+        self.assertEqual(self.emp2._strategic_access_domain("purchase.order", "read"),
+                         [("picking_type_id.warehouse_id", "=", self.branch2.id)],
+                         "a second employee receives only their own branch")
+        self._assign(self.emp, self.sales)
+        self.assertNotIn(purchase, self.emp.group_ids)
+        self.assertFalse(self.emp.has_group("purchase.group_purchase_user"))
+
+    def test_only_a_manager_confirms_an_employees_rfq(self):
+        self._assign(self.emp, self.purchasing)
+        vendor = self.env["res.partner"].create({"name": "DEP Vendor"})
+        product = self.env["product.product"].create({"name": "DEP Beans", "type": "consu"})
+        # No picking type given: the RFQ must default to the Employee's own branch, as the form does.
+        order = self.env["purchase.order"].with_user(self.emp).create({
+            "partner_id": vendor.id,
+            "order_line": [(0, 0, {"product_id": product.id, "product_qty": 2, "price_unit": 5.0})]})
+        self.assertEqual(order.picking_type_id, self.branch1.in_type_id)
+        order.with_user(self.emp).action_rfq_send()
+        with self.assertRaises(UserError):
+            order.button_confirm()
+        order.button_approve()
+        self.assertEqual(order.state, "draft", "calling approve directly must not bypass the rule")
+        order.with_user(self.manager1).button_confirm()
+        self.assertEqual(order.state, "purchase")
+
+    def test_sales_assignment_does_not_grant_stock_or_purchase_access(self):
+        self._assign(self.emp, self.sales)
+        self.assertNotIn(self.env.ref("stock.group_stock_user"), self.emp.group_ids)
+        self.assertNotIn(self.env.ref("purchase.group_purchase_user"), self.emp.group_ids)
+        for model in ("purchase.order", "stock.picking"):
             with self.assertRaises(AccessError, msg=model):
                 self.env[model].with_user(self.emp).search_read([], ["id"], limit=1)
 

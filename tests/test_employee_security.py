@@ -274,6 +274,21 @@ class TestEmployeeSecurity(TransactionCase):
             with self.assertRaises(AccessError):
                 self.env[model].with_user(self.cashier).search_read([], ["id"], limit=1)
 
+    def test_branch_manager_purchase_order_defaults_to_assigned_branch(self):
+        PurchaseOrder = self.env["purchase.order"].with_user(self.manager1)
+        defaults = PurchaseOrder.default_get(["picking_type_id"])
+        self.assertEqual(defaults.get("picking_type_id"), self.branch1.in_type_id.id)
+        order = PurchaseOrder.create({"partner_id": self.vendor.id})
+        self.assertEqual(order.picking_type_id, self.branch1.in_type_id)
+        order.write({"order_line": [(0, 0, {
+            "product_id": self.beans.id,
+            "product_qty": 1,
+            "price_unit": 20.0,
+            "date_planned": DAY,
+        })]})
+        line = order.order_line
+        self.assertEqual(line.order_id.picking_type_id.warehouse_id, self.branch1)
+
     # ------------------------------------------------------------------ revocation and transfer, without any restart
     def test_revocation_applies_to_the_next_request_for_each_department(self):
         self._assign(self.plain, self.sales, self.inventory, self.purchasing)

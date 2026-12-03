@@ -2,7 +2,8 @@
 
 import logging
 
-from odoo import fields, models
+from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 from ..services.kpi_sources.common import reporting_period_utc
 from ..services.kpi_sources.purchase import collect_purchase_result
@@ -13,6 +14,42 @@ _logger = logging.getLogger(__name__)
 
 class PurchaseOrder(models.Model):
     _inherit = "purchase.order"
+
+    @api.model
+    def default_get(self, fields_list):
+        values = super().default_get(fields_list)
+        if "picking_type_id" not in fields_list:
+            return values
+
+        user = self.env.user
+        # Employees and Branch Managers (which implies Employee) may only order for their own branch.
+        if not user.has_group("strategic_management.group_strategic_employee") \
+                or user.has_group("strategic_management.group_strategic_head_office_manager"):
+            return values
+
+        warehouse = user._strategic_access_branch()
+        if not warehouse or warehouse.company_id != self.env.company:
+            return values
+
+        picking_type = self.env["stock.picking.type"].browse(values.get("picking_type_id")).exists()
+        if not picking_type or picking_type.warehouse_id != warehouse:
+            values["picking_type_id"] = warehouse.in_type_id.id
+        return values
+
+    def _strategic_confirm_refused(self):
+        """An Employee prepares RFQs; only a Branch Manager or Head Office confirms them."""
+        user = self.env.user
+        return not self.env.su and user.has_group("strategic_management.group_strategic_employee") \
+            and not user.has_group("strategic_management.group_strategic_branch_manager")
+
+    def button_confirm(self):
+        if self._strategic_confirm_refused():
+            raise UserError("Only a Branch Manager or Head Office can confirm a purchase order.")
+        return super().button_confirm()
+
+    def _approval_allowed(self):
+        # Also closes calling button_approve directly, which skips button_confirm.
+        return not self._strategic_confirm_refused() and super()._approval_allowed()
 
     def button_approve(self, force=False):
         """Refresh relevant ordered-quantity KPIs once a PO becomes confirmed."""

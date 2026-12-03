@@ -412,11 +412,10 @@ class StrategicGoalSetupMonitoring(models.Model):
         buckets = self._timeline_buckets(info, info["start"], info["end"], granularity)
         kind_note = {"rate": "Each interval is its own average, not a share of a total.",
                      "position": info["note"],
-                     "flow": "Intervals add up to the total shown."}[info["kind"]]
-        if info["kind"] == "flow" and self._measure()["monitor"] in ("quantity", "ordered", "received"):
-            kind_note = "Intervals add up to the total shown; different units are listed separately, never added."
-            if self._timeline_mixed_units(info):
-                kind_note += " Units differ, so bar height shows the number of records, not a quantity."
+                     "flow": ""}[info["kind"]]  # A total split by time needs no explanation.
+        if info["kind"] == "flow" and self._measure()["monitor"] in ("quantity", "ordered", "received") \
+                and self._timeline_mixed_units(info):
+            kind_note = "Units differ, so bar height shows the number of records, not a quantity."
         return {
             "status": "ok", "kind": info["kind"], "granularity": granularity, "drill": self._finer(info, granularity),
             "caption": "%s %s by %s · times in %s" % (self._measure()["label"], caption_units[granularity], info["basis"], info["timezone"]),
