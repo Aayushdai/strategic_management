@@ -9,7 +9,7 @@ import { patch } from "@web/core/utils/patch";
 import { useService } from "@web/core/utils/hooks";
 import { ControlPanel } from "@web/search/control_panel/control_panel";
 
-const MODELS = ["purchase.order", "stock.picking", "pos.order"];
+const MODELS = ["purchase.order", "stock.picking", "pos.order", "sale.order"];
 const SHOWN = 3;
 
 export class AppGoalStrip extends Component {

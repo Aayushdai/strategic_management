@@ -13,10 +13,11 @@ _ACCOUNTING_CALCULATIONS = {
 # Business-goal measures that are not product quantities: unit rule and "no product" are enforced.
 _MONETARY_CALCULATIONS = {"purchase_confirmed_amount", "purchase_outstanding_amount", "accounting_overdue_supplier_bills_amount",
                           "inventory_waste_cost_amount", "pos_net_sales", "pos_average_order_value", "accounting_total_expenses",
-                          "pos_sales_per_staff_hour"}
+                          "pos_sales_per_staff_hour", "sales_confirmed_amount", "sales_amount_to_invoice"}
 _PERCENT_CALCULATIONS = {"purchase_top_supplier_share_pct", "purchase_on_time_delivery_count_pct", "inventory_waste_cost_to_sales_pct",
                          "pos_sales_growth_pct", "accounting_expense_to_income_pct", "inventory_recipe_coverage_pct",
-                         "inventory_count_plan_completion_pct", "pos_food_cost_pct"}
+                         "inventory_count_plan_completion_pct", "pos_food_cost_pct",
+                         "sales_quotation_win_pct"}
 # Counts of products, across products.
 _COUNT_CALCULATIONS = {"inventory_stock_out_products"}
 # Amounts in company currency for one tracked product.
@@ -74,6 +75,9 @@ _SOURCE_CALCULATIONS = {
     "pos_food_cost_pct": "pos",
     "pos_sales_per_staff_hour": "pos",
     "inventory_stock_out_products": "inventory",
+    "sales_confirmed_amount": "sales",
+    "sales_quotation_win_pct": "sales",
+    "sales_amount_to_invoice": "sales",
 }
 
 
@@ -189,6 +193,7 @@ KPI_SOURCE_TYPES = [
     ("purchase", "Purchase"),
     ("pos", "Point of Sale"),
     ("inventory", "Inventory"),
+    ("sales", "Sales Orders"),
     ("other", "Other"),
 ]
 KPI_CALCULATION_TYPES = [
@@ -238,6 +243,9 @@ KPI_CALCULATION_TYPES = [
     ("pos_food_cost_pct", "Food Cost as % of Net POS Sales"),
     ("pos_sales_per_staff_hour", "POS Net Sales per Staff Hour"),
     ("inventory_stock_out_products", "Products That Ran Out of Stock"),
+    ("sales_confirmed_amount", "Confirmed Sales Orders (excluding tax)"),
+    ("sales_quotation_win_pct", "Quotations Won %"),
+    ("sales_amount_to_invoice", "Sales Amount Still to Invoice"),
 ]
 
 

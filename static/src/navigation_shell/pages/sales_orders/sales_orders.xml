@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sales (Sales app: quotations and sales orders). Called from strategic_management.NavigationShell; calm design + ledger strip. -->
+<templates xml:space="preserve">
+    <t t-name="strategic_management.SalesOrdersPage">
+    <t t-set="so" t-value="this.state.salesOrdersData"/>
+    <t t-set="dr" t-value="(so and so.drill) or {}"/>
+    <div class="o_sm_calm">
+        <header class="o_sm_c_head">
+            <div><h1 class="o_sm_c_title">Sales</h1></div>
+            <div class="o_sm_c_filters">
+                <span t-if="this.state.salesOrdersLoadedAt" class="o_sm_c_live">Live · updated <t t-esc="this.state.salesOrdersLoadedAt"/></span>
+                <label class="o_sm_c_field"><span>From</span><input type="date" t-att-value="this.state.dateStart" t-on-change="this.onStartDateChanged" aria-label="Sales start date"/></label>
+                <label class="o_sm_c_field"><span>To</span><input type="date" t-att-value="this.state.dateEnd" t-on-change="this.onEndDateChanged" aria-label="Sales end date"/></label>
+                <label class="o_sm_c_field"><span>Branch</span><select t-att-value="this.branchSelectValue" t-on-change="this.onWarehouseChanged" aria-label="Sales branch filter"><option t-if="this.isHeadOffice" value="all">All branches</option><t t-foreach="(so ? so.branch_options : [])" t-as="branch" t-key="branch.id"><option t-att-value="branch.id"><t t-esc="branch.name"/></option></t></select></label>
+                <t t-call="strategic_management.AppSourceInfo" page="'sales_orders'"/>
+            </div>
+        </header>
+
+        <p t-if="this.state.salesOrdersLoading and !so" class="o_sm_c_empty">Loading sales orders…</p>
+        <p t-elif="!this.state.salesOrdersLoading and !(so and so.available)" class="o_sm_c_empty" t-esc="(so and so.messages and so.messages[0]) || 'Sales data is not available for this user.'"/>
+        <t t-if="so and so.available">
+        <p t-foreach="so.messages" t-as="message" t-key="message_index" class="o_sm_c_empty" t-esc="message"/>
+
+        <section class="o_sm_ledger" aria-label="Sales summary">
+            <t t-foreach="[
+                ['Confirmed sales', this.formatSalesAmount(so.confirmed_amount), so.confirmed_count + ' orders in the period', '', dr.confirmed],
+                ['Open quotations', this.formatSalesAmount(so.open_quote_amount), so.open_quote_count + ' waiting for the customer', '', dr.open],
+                ['Quotations won', so.win_rate === false ? '—' : so.win_rate + '%', so.won_count + ' won · ' + so.lost_count + ' lost', '', false],
+                ['Still to invoice', this.formatSalesAmount(so.to_invoice_amount), so.to_invoice_count + ' orders', so.to_invoice_count ? 'warn' : '', dr.to_invoice],
+                ['Late deliveries', '' + so.late_count, so.late_count ? 'promised date passed' : 'nothing late', so.late_count ? 'bad' : '', dr.late],
+            ]" t-as="cell" t-key="cell[0]">
+                <article t-att-data-tone="cell[3]" t-att-class="cell[4] ? 'is-drill' : ''" t-att-role="cell[4] ? 'button' : false" t-att-tabindex="cell[4] ? 0 : false"
+                         t-on-click="() => cell[4] and this.openDrill(cell[4])" t-on-keydown="(ev) => this.onDrillKey(ev, cell[4])">
+                    <div class="o_sm_so_metric_copy"><span t-esc="cell[0]"/><strong t-esc="cell[1]"/><small t-esc="cell[2]"/></div>
+                </article>
+            </t>
+        </section>
+
+        <div class="o_sm_c_row">
+            <section class="o_sm_c_panel is-wide" aria-labelledby="o_sm_so_attention">
+                <div class="o_sm_c_panel_head"><h2 id="o_sm_so_attention">Needs action</h2><span t-if="so.attention_total > so.attention.length">first <t t-esc="so.attention.length"/> of <t t-esc="so.attention_total"/></span></div>
+                <p t-if="!so.attention.length" class="o_sm_c_empty">No late deliveries and nothing left to invoice.</p>
+                <div t-else="" class="o_sm_c_table_wrap"><table class="o_sm_c_table">
+                    <thead><tr><th>Order</th><th>Branch</th><th>Issue</th><th class="is-num">Amount</th><th t-if="this.isHeadOffice"><span class="visually-hidden">Open</span></th></tr></thead>
+                    <tbody><tr t-foreach="so.attention" t-as="row" t-key="row.id + row.reason">
+                        <td><span class="is-strong" t-esc="row.name"/> <span class="is-muted" t-esc="row.customer"/></td>
+                        <td t-esc="row.branch"/>
+                        <td><span t-att-class="'o_sm_c_badge ' + (row.reason === 'Still to invoice' ? 'is-warn' : 'is-bad')" t-esc="row.reason"/></td>
+                        <td class="is-num" t-esc="this.formatSalesAmount(row.amount)"/>
+                        <td t-if="this.isHeadOffice" class="is-num"><button type="button" class="o_sm_c_link" t-on-click="() => this.openSalesOrder(row)">Open</button></td>
+                    </tr></tbody>
+                </table></div>
+            </section>
+        </div>
+
+        <div class="o_sm_c_row">
+            <t t-foreach="[['Top customers', so.top_customers, 'o_sm_so_customers'], ['Salespeople', so.salespeople, 'o_sm_so_people']]" t-as="list" t-key="list[2]">
+                <section class="o_sm_c_panel" t-att-aria-labelledby="list[2]">
+                    <div class="o_sm_c_panel_head"><h2 t-att-id="list[2]" t-esc="list[0]"/><span>confirmed this period</span></div>
+                    <p t-if="!list[1].length" class="o_sm_c_empty">No confirmed orders in this period.</p>
+                    <div t-else="" class="o_sm_c_table_wrap"><table class="o_sm_c_table">
+                        <tbody><tr t-foreach="list[1]" t-as="row" t-key="row.name">
+                            <td><span class="is-strong" t-esc="row.name"/></td>
+                            <td class="is-muted"><t t-esc="row.orders"/> orders</td>
+                            <td class="is-num" t-esc="this.formatSalesAmount(row.amount)"/>
+                        </tr></tbody>
+                    </table></div>
+                </section>
+            </t>
+        </div>
+        <t t-call="strategic_management.AreaGoals" areaKey="'sales_orders'"/>
+        </t>
+    </div>
+    </t>
+</templates>

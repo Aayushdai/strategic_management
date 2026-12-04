@@ -28,7 +28,8 @@ from ..services.kpi_sources.purchase_goals import outstanding_purchases, supplie
 _GROUP_HEAD = "strategic_management.group_strategic_head_office_manager"
 
 BUSINESS_AREAS = [
-    ("sales_finance", "Sales & Finance"),
+    ("sales_finance", "POS & Finance"),
+    ("sales_orders", "Sales"),
     ("inventory_waste", "Inventory & Waste"),
     ("purchasing", "Purchasing"),
     ("people", "People"),
@@ -39,6 +40,7 @@ _AREA_LABELS = dict(BUSINESS_AREAS)
 # Balanced Scorecard perspective for a new goal; perspective is not the business area.
 _AREA_PERSPECTIVE = {
     "sales_finance": "financial",
+    "sales_orders": "customer",
     "inventory_waste": "internal_process",
     "purchasing": "internal_process",
     "people": "learning_growth",
@@ -46,7 +48,7 @@ _AREA_PERSPECTIVE = {
     "operations": "internal_process",
 }
 # A measured goal's area is derived from its Key Result KPIs' source type.
-_SOURCE_AREA = {"pos": "sales_finance", "accounting": "sales_finance", "purchase": "purchasing", "inventory": "inventory_waste"}
+_SOURCE_AREA = {"pos": "sales_finance", "sales": "sales_orders", "accounting": "sales_finance", "purchase": "purchasing", "inventory": "inventory_waste"}
 
 # Measures the owner can choose. Each maps onto an existing calculation with a working collector.
 MEASURES = {
@@ -164,12 +166,19 @@ MEASURES = {
                                  "unit": "currency", "template_only": True},
     "inventory_stock_out_products": {"area": "operations", "label": "Products that ran out", "source_type": "inventory",
                                      "unit": "products", "template_only": True},
+    "sales_confirmed_amount": {"area": "sales_orders", "label": "Confirmed sales orders", "source_type": "sales",
+                               "unit": "currency", "template_only": True},
+    "sales_quotation_win_pct": {"area": "sales_orders", "label": "Quotations won", "source_type": "sales",
+                                "unit": "%", "template_only": True},
+    "sales_amount_to_invoice": {"area": "sales_orders", "label": "Sales still to invoice", "source_type": "sales",
+                                "unit": "currency", "template_only": True},
     "accounting_overdue_supplier_bills_amount": {"area": "purchasing", "label": "Overdue supplier bills",
                                                  "source_type": "accounting", "unit": "currency", "template_only": True},
 }
 # Plain-language reason shown when an area has no supported measure yet.
 _AREA_GAPS = {
-    "sales_finance": "Choose one of the Sales & Finance goal options above.",
+    "sales_finance": "Choose one of the POS & Finance goal options above.",
+    "sales_orders": "Choose one of the Sales goal options above.",
     "inventory_waste": "Choose one of the Inventory & Waste goal options above.",
     "purchasing": "Choose one of the Purchasing goal options above.",
     "people": "Choose one of the People goal options above.",
@@ -592,7 +601,7 @@ class StrategicGoalSetup(models.Model):
         if objective.state != "draft" or self.setup_state in _LOCKED_STATES:
             raise UserError("The measurement is locked once a target has been prepared.")
         template_key = False
-        # Areas with goal options use them; an area that also has free measures (Sales & Finance) still accepts
+        # Areas with goal options use them; an area that also has free measures (POS & Finance) still accepts
         # a measure chosen without an option, so goals set up that way keep working.
         free_measures = any(m["area"] == objective.business_area and not m.get("template_only") for m in MEASURES.values())
         if objective.business_area in TEMPLATE_AREAS and (values.get("template_key") or not free_measures):

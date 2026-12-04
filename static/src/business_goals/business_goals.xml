@@ -4,11 +4,12 @@
         <div class="o_sm_business_goals">
             <aside class="o_sm_bg_sidebar">
                 <BackButton/>
-                <div class="o_sm_bg_brand"><span class="o_sm_bg_brand_icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span><span>Business Overview</span></div>
+                <div class="o_sm_bg_brand"><span>Business Overview</span></div>
                 <nav aria-label="Business Overview navigation">
                     <a t-att-class="'o_sm_bg_nav' + (this.state.section === 'overview' ? ' active' : '')" href="#" t-on-click.prevent="() => this.openSection('overview')"><i class="oi" data-icon="show_chart"/> <span>Overview</span></a>
                     <a t-att-class="'o_sm_bg_nav' + (this.state.section === 'goals' ? ' active' : '')" href="#" t-on-click.prevent="() => this.openSection('goals')"><i class="oi" data-icon="flag"/> <span>Business Goals</span></a>
-                    <a t-att-class="'o_sm_bg_nav' + (this.state.section === 'sales_finance' ? ' active' : '')" href="#" t-on-click.prevent="() => this.openSection('sales_finance')"><i class="oi" data-icon="bar_chart"/> <span>Sales &amp; Finance</span></a>
+                    <a t-att-class="'o_sm_bg_nav' + (this.state.section === 'sales_finance' ? ' active' : '')" href="#" t-on-click.prevent="() => this.openSection('sales_finance')"><i class="oi" data-icon="bar_chart"/> <span>POS &amp; Finance</span></a>
+                    <a t-att-class="'o_sm_bg_nav' + (this.state.section === 'sales_orders' ? ' active' : '')" href="#" t-on-click.prevent="() => this.openSection('sales_orders')"><i class="oi" data-icon="sell"/> <span>Sales</span></a>
                     <a t-att-class="'o_sm_bg_nav' + (this.state.section === 'inventory_waste' ? ' active' : '')" href="#" t-on-click.prevent="() => this.openSection('inventory_waste')"><i class="oi" data-icon="inventory_2"/> <span>Inventory &amp; Waste</span></a>
                     <a t-att-class="'o_sm_bg_nav' + (this.state.section === 'purchasing' ? ' active' : '')" href="#" t-on-click.prevent="() => this.openSection('purchasing')"><i class="oi" data-icon="shopping_cart"/> <span>Purchasing</span></a>
                     <a t-att-class="'o_sm_bg_nav' + (this.state.section === 'people' ? ' active' : '')" href="#" t-on-click.prevent="() => this.openSection('people')"><i class="oi" data-icon="group"/> <span>People</span></a>

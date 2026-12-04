@@ -415,7 +415,7 @@ class StrategicGoalSetupMonitoring(models.Model):
                      "flow": ""}[info["kind"]]  # A total split by time needs no explanation.
         if info["kind"] == "flow" and self._measure()["monitor"] in ("quantity", "ordered", "received") \
                 and self._timeline_mixed_units(info):
-            kind_note = "Units differ, so bar height shows the number of records, not a quantity."
+            kind_note = "Units differ and are never added, so bar height shows the number of records, not a quantity."
         return {
             "status": "ok", "kind": info["kind"], "granularity": granularity, "drill": self._finer(info, granularity),
             "caption": "%s %s by %s · times in %s" % (self._measure()["label"], caption_units[granularity], info["basis"], info["timezone"]),

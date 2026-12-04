@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
     <record id="department_sales" model="strategic.department">
-        <field name="name">Sales</field>
+        <field name="name">POS</field>
         <field name="code">sales</field>
         <field name="sequence">10</field>
+    </record>
+    <record id="department_sales_orders" model="strategic.department">
+        <field name="name">Sales</field>
+        <field name="code">sales_orders</field>
+        <field name="sequence">15</field>
     </record>
     <record id="department_inventory" model="strategic.department">
         <field name="name">Inventory</field>

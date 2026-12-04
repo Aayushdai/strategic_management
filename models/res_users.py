@@ -7,7 +7,10 @@ _ADMIN_ONLY_RESTRICTED = {"stock.warehouse", "sale.order", "sale.order.line", "s
 # A Branch Manager holds Purchase / Inventory User, whose own rules see every branch: these keep them to their branch.
 _MANAGER_BRANCH_FIELD = {"purchase.order": "picking_type_id.warehouse_id", "purchase.order.line": "order_id.picking_type_id.warehouse_id",
                          "stock.warehouse.orderpoint": "warehouse_id"}
+# Sales department members (Sales / User: own documents) are also kept to their branch's warehouse.
+_SALE_BRANCH_FIELD = {"sale.order": "warehouse_id", "sale.order.line": "order_id.warehouse_id", "sale.report": "warehouse_id"}
 _DEPARTMENT_APP_GROUPS = {
+    "sales_orders": "sales_team.group_sale_salesman",
     "inventory": "stock.group_stock_user",
     "purchasing": "purchase.group_purchase_user",
 }
@@ -139,6 +142,14 @@ class ResUsers(models.Model):
         linked = self.env["hr.employee"].sudo().search_count([("user_id", "=", user.id), ("company_id", "=", branch.company_id.id)], limit=1)
         return branch if linked else branch.browse()
 
+    def _get_default_warehouse_id(self):
+        # New sales orders (and other warehouse defaults) start on the branch of a Branch Manager or Employee.
+        if self.has_group("strategic_management.group_strategic_employee") and not self.has_group("strategic_management.group_strategic_head_office_manager"):
+            branch = self._strategic_access_branch()
+            if branch and branch.company_id == self.env.company:
+                return branch
+        return super()._get_default_warehouse_id()
+
     def _strategic_stock_domain(self, model_name, branch, operation_types=None):
         """Records of a stock model that belong to the branch, or, with operation_types, to those operation types only."""
         if model_name == "stock.quant":
@@ -172,6 +183,11 @@ class ResUsers(models.Model):
                 and not self.has_group("strategic_management.group_strategic_head_office_manager"):
             branch = self._strategic_access_branch()
             return [(_MANAGER_BRANCH_FIELD[model_name], "=", branch.id)] if branch else _NOTHING
+        if model_name in _SALE_BRANCH_FIELD and self.has_group("strategic_management.group_strategic_employee") and not (
+                self.has_group("strategic_management.group_strategic_branch_manager") or self.has_group("strategic_management.group_strategic_head_office_manager")):
+            branch = self._strategic_access_branch()
+            member = "sales_orders" in self.sudo().strategic_department_ids.mapped("code")
+            return [(_SALE_BRANCH_FIELD[model_name], "=", branch.id)] if branch and member else _NOTHING
         if model_name in _ADMIN_ONLY_RESTRICTED:
             return []
         if not self.has_group("strategic_management.group_strategic_employee") \

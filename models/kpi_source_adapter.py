@@ -8,6 +8,7 @@ from ..services.kpi_sources import (
     collect_inventory_result,
     collect_pos_result,
     collect_purchase_result,
+    collect_sales_result,
     collect_supplier_delivery_result,
 )
 
@@ -68,6 +69,7 @@ _SOURCE_ADAPTERS = {
         "inventory_ingredient_use_difference_quantity",
         "inventory_stock_out_products",
     },
+    "sales": {"sales_confirmed_amount", "sales_quotation_win_pct", "sales_amount_to_invoice"},
 }
 # Limits judged over the whole period: an interim value must not be stored as the result.
 _FINAL_ONLY_CALCULATIONS = {
@@ -76,6 +78,7 @@ _FINAL_ONLY_CALCULATIONS = {
     "purchase_on_time_delivery_count_pct", "purchase_average_delivery_delay_days", "accounting_overdue_supplier_bills_amount",
     "inventory_waste_cost_amount", "inventory_waste_cost_to_sales_pct", "inventory_count_difference_quantity",
     "inventory_recorded_waste_cost", "purchase_average_unit_price", "pos_food_cost_pct", "inventory_stock_out_products",
+    "sales_amount_to_invoice",
 }
 # Calculations scored by the supplier-delivery collector (promised-date baseline cohort).
 DELIVERY_CALCULATIONS = {
@@ -86,6 +89,7 @@ _SOURCE_COLLECTORS = {
     "pos": collect_pos_result,
     "purchase": collect_purchase_result,
     "inventory": collect_inventory_result,
+    "sales": collect_sales_result,
 }
 
 

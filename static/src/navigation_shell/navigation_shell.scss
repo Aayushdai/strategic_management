@@ -557,3 +557,11 @@ Branch Performance's operations view (.o_sm_ops) reuses the same tables, tabs an
         > .o_sm_sidebar, .o_sm_navigation_items, .o_sm_sidebar_toggle svg { transition: none; }
     }
 }
+
+/* Small "i" next to a dashboard's filters; hover (or keyboard focus) shows the connected Odoo apps. */
+.o_sm_navigation_shell .o_sm_app_info {
+    display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+    width: 16px; height: 16px; border: 1.5px solid #667085; border-radius: 50%;
+    color: #667085; font: italic 700 10px/1 Georgia, serif; cursor: help; user-select: none;
+    &:hover, &:focus-visible { border-color: #5b4bd5; color: #5b4bd5; outline: none; }
+}

@@ -55,7 +55,7 @@ class TestDepartmentAssignment(TransactionCase):
     # ------------------------------------------------------------------ assigning
     def test_head_office_opens_the_list_with_real_people_and_departments(self):
         data = self.Dashboard.with_user(self.head).get_department_assignments()
-        self.assertEqual([row["name"] for row in data["departments"]], ["Sales", "Inventory", "Purchasing"])
+        self.assertEqual([row["name"] for row in data["departments"]], ["POS", "Sales", "Inventory", "Purchasing"])
         rows = {row["key"]: row for row in data["employees"]}
         row = rows["user-%s" % self.emp.id]
         self.assertEqual((row["name"], row["branch"], row["role"], row["department_ids"]), ("dep_employee", self.branch1.display_name, "Employee", []))
@@ -63,7 +63,7 @@ class TestDepartmentAssignment(TransactionCase):
             self.assertNotIn("user-%s" % excluded.id, rows)
 
     def test_assign_one_many_add_and_remove(self):
-        self.assertEqual(self._assign(self.emp, self.sales)["departments"], ["Sales"])
+        self.assertEqual(self._assign(self.emp, self.sales)["departments"], ["POS"])
         self.assertEqual(self.emp.strategic_department_ids, self.sales)
         self._assign(self.emp, self.sales, self.inventory, self.purchasing)
         self.assertEqual(self.emp.strategic_department_ids, self.sales | self.inventory | self.purchasing)
@@ -173,7 +173,7 @@ class TestDepartmentAssignment(TransactionCase):
         self.assertFalse(self.emp.strategic_department_ids)
         with self.assertRaises(AccessError):
             self.Dashboard.with_user(self.manager1).get_department_assignments()
-        self.assertEqual(self._assign(self.emp, self.sales, by=self.manager1)["departments"], ["Sales"], "the manager of the Employee's own branch may assign")
+        self.assertEqual(self._assign(self.emp, self.sales, by=self.manager1)["departments"], ["POS"], "the manager of the Employee's own branch may assign")
         with self.assertRaises(AccessError, msg="never another branch's Employee"):
             self._assign(self.foreign, self.sales, by=self.manager1)
 
@@ -239,7 +239,7 @@ class TestDepartmentAssignment(TransactionCase):
         self._assign(self.emp2, self.inventory)
         Task = self.env["strategic.branch.task"]
         rows = {row["id"]: row for row in Task.with_user(self.manager1).get_employee_management()["employees"]}
-        self.assertEqual(rows[self.emp.id]["departments"], ["Sales", "Purchasing"])
+        self.assertEqual(rows[self.emp.id]["departments"], ["POS", "Purchasing"])
         self.assertNotIn(self.emp2.id, rows)
         with self.assertRaises(AccessError):
             Task.with_user(self.manager1).get_employee_tasks(self.emp2.id)

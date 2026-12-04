@@ -314,7 +314,7 @@ class TestSalesFinanceGoals(TransactionCase):
         })["setup_id"])
         with self.assertRaisesRegex(UserError, "measured for one branch"):
             company_goal.configure_measurement(dict(values, template_key="branch_sales"))
-        with self.assertRaisesRegex(UserError, "Choose one of the Sales & Finance goal options"):
+        with self.assertRaisesRegex(UserError, "Choose one of the POS & Finance goal options"):
             company_goal.configure_measurement(dict(values, template_key="quantity_limit"))
         self.assertFalse(branch_goal.target_id or company_goal.target_id)
 

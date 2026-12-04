@@ -4,7 +4,8 @@
 
 export const NAVIGATION_ITEMS = [
     { id: "overview", label: "Inbox", icon: "home", description: "Branch requests waiting for Head Office: staffing and objectives." },
-    { id: "sales_finance", label: "Sales & Finance", icon: "bar_chart", description: "Review sales, revenue trends, orders, and financial results." },
+    { id: "sales_finance", label: "POS & Finance", icon: "bar_chart", description: "Review POS sales, revenue trends, orders, and financial results." },
+    { id: "sales_orders", label: "Sales", icon: "sell", description: "Quotations, confirmed sales orders, invoicing and customer deliveries from the Sales app." },
     { id: "inventory_waste", label: "Inventory & Waste", icon: "inventory_2", description: "Monitor stock, ingredient consumption, waste, and discrepancies." },
     { id: "purchasing", label: "Purchasing", icon: "shopping_cart", description: "Review supplier orders, deliveries, and purchasing activity." },
     { id: "branches", label: "Branches", icon: "storefront", description: "Compare locations and investigate branch-level performance." },
@@ -38,6 +39,7 @@ export const SECTION_LINKS = {
         { xmlid: "point_of_sale.action_report_pos_order_all", group: "sales", icon: "M4 20V10M9 20V4M14 20v-8M19 20v-5", label: "POS Sales Analysis", description: "Sales, margin and quantities by product, branch and period.", roles: ["head_office"] },
         { xmlid: "purchase.action_purchase_order_report_all", group: "stock", icon: "M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21 8H6M10 21h.01M18 21h.01", label: "Purchase Analysis", description: "Purchasing spend, suppliers and delivery performance.", roles: ["head_office"] },
         { xmlid: "stock.stock_move_action", group: "stock", icon: "M4 7h13l-3-3M20 17H7l3 3", label: "Stock Movements", description: "Receipts, consumption, scrap and adjustments by location.", roles: ["head_office"] },
+        { xmlid: "sale.action_order_report_all", group: "sales", icon: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3", label: "Sales Analysis", description: "Quotations and sales orders by customer, salesperson, product and period.", roles: ["head_office"] },
         { xmlid: "account.action_account_moves_all", group: "sales", icon: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3", label: "Journal Items", description: "Posted income and expenses behind net profit.", roles: ["head_office"] },
         { xmlid: "strategic_management.action_strategic_kpi_analysis", group: "kpi", icon: "M4 19l5-6 4 3 7-9M15 7h5v5", label: "KPI Analysis", description: "KPI evaluations over time, by branch and status.", roles: ["head_office", "branch_manager"] },
         { xmlid: "strategic_management.action_strategic_achievement_report", group: "achievements", icon: "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3", label: "Achievement Reports", description: "Completed objectives: key results achieved, tasks done and who confirmed them.", roles: ["head_office", "branch_manager"] },
@@ -62,7 +64,8 @@ export const SECTION_LINKS = {
 // design does not list stay one click away under "More", so no existing page becomes unreachable.
 export const SIDEBAR_PRIMARY = [
     { id: "overview", label: "Inbox" },
-    { id: "sales_finance", label: "Sales" },
+    { id: "sales_finance", label: "POS & Finance" },
+    { id: "sales_orders", label: "Sales" },
     { id: "purchasing", label: "Purchasing" },
     { id: "inventory_waste", label: "Inventory" },
     { id: "reports", label: "Reports" },
@@ -78,7 +81,8 @@ export const HEAD_OFFICE_SIDEBAR_MORE = [...SIDEBAR_MORE, { id: "employee_manage
 // Objectives stay reachable from the dashboard's objective cards and links; notifications from the header bell.
 export const BRANCH_SIDEBAR = [
     { id: "bm_dashboard", label: "Dashboard" },
-    { id: "sales_finance", label: "Sales" },
+    { id: "sales_finance", label: "POS & Finance" },
+    { id: "sales_orders", label: "Sales" },
     { id: "purchasing", label: "Purchasing" },
     { id: "inventory_waste", label: "Inventory" },
     { id: "branches", label: "Branch Performance" },
@@ -106,7 +110,7 @@ export const TASK_MODEL = "strategic.branch.task";
 export const REPORT_MODEL = "strategic.branch.report";
 // Report sections, as saved by the server; "(when taken)" figures describe the moment the report's figures were taken.
 export const REPORT_SECTIONS = [
-    ["Sales (period)", "sales", [["Net sales", "net_sales", "money"], ["Completed orders", "orders"], ["Average order value", "average_order_value", "money"]]],
+    ["POS sales (period)", "sales", [["Net sales", "net_sales", "money"], ["Completed orders", "orders"], ["Average order value", "average_order_value", "money"]]],
     ["Inventory", "inventory", [["Recorded waste (period)", "waste_cost", "money"], ["Receipts completed (period)", "receipts_done"],
         ["Below minimum stock (when taken)", "low_stock_count"], ["Expiring soon (when taken)", "expiring_count"]]],
     ["Purchasing", "purchasing", [["Confirmed purchases (period)", "confirmed_value", "money"], ["Open deliveries (when taken)", "awaiting_count"],
@@ -137,3 +141,15 @@ export const DATA_CHANGED = "strategic_management.data_changed";
 export const LIVE_REFRESH_DEBOUNCE_MS = 1500;
 // Fallback in case the websocket is unavailable (e.g. blocked proxy).
 export const LIVE_REFRESH_POLL_MS = 60000;
+
+// Hover text of the small "i" next to each dashboard's filters: the Odoo apps behind the page, and the department that uses them.
+export const PAGE_APP_SOURCES = {
+    sales_finance: "Connected apps: Point of Sale (sales, orders) and Invoicing / Accounting (customer invoices, profit).
+Department: POS",
+    sales_orders: "Connected apps: Sales (quotations, sales orders), Inventory (customer deliveries) and Invoicing (amount still to invoice).
+Department: Sales",
+    purchasing: "Connected apps: Purchase (orders, suppliers) and Inventory (receipts).
+Department: Purchasing",
+    inventory_waste: "Connected apps: Inventory (stock, transfers, scrap, lots), Manufacturing (recipes) and Point of Sale (ingredients used).
+Department: Inventory",
+};

@@ -1,6 +1,6 @@
 {
     "name": "Strategic Performance Management",
-    "version": "20.0.1.12.0",
+    "version": "20.0.1.14.0",
     "category": "Productivity",
     "summary": "Strategic objectives, OKRs, KPIs, and performance management",
     # Set so Odoo does not render README.md (Markdown) as the app description; README.md is the developer map.
@@ -16,6 +16,7 @@
         "purchase",
         "purchase_stock",
         "sale",
+        "sale_stock",
         "point_of_sale",
         "pos_stock",
         "mrp",

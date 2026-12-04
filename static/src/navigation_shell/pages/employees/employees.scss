@@ -22,14 +22,16 @@
     }
 }
 
+/* Department checkboxes: the assignment page, its dialog on Employee Management, and work requests. */
+.o_sm_navigation_shell .o_sm_dept_choices { display: flex; flex-direction: column; gap: .5rem; margin: 0; padding: 0; border: 0;
+    legend { margin-bottom: .35rem; color: var(--sm-home-navy); font-size: .85rem; font-weight: 600; }
+    label { display: flex; flex-direction: row; align-items: center; gap: .5rem; margin: 0; font-weight: 400; }
+}
+
 /* Department Assignment. */
 .o_sm_navigation_shell .o_sm_dept {
     .o_sm_dept_search { width: 100%; max-width: 24rem; padding: .45rem .7rem; border: 1px solid #d0d5dd; border-radius: .4rem; font-size: .88rem; }
     .o_sm_dept_note { display: block; color: var(--sm-home-muted); font-size: .76rem; }
-    .o_sm_dept_choices { display: flex; flex-direction: column; gap: .5rem; margin: 0; padding: 0; border: 0;
-        legend { margin-bottom: .35rem; color: var(--sm-home-navy); font-size: .85rem; font-weight: 600; }
-        label { display: flex; flex-direction: row; align-items: center; gap: .5rem; margin: 0; font-weight: 400; }
-    }
 }
 .o_sm_rating_scale { margin: 0 0 8px; }
 .o_sm_emp_toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }

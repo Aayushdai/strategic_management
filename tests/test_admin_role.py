@@ -241,10 +241,15 @@ class TestAdminRole(TransactionCase):
         with self.assertRaises(AccessError):
             self.env["sale.order"].with_user(self.admin).create({"partner_id": partner.id})
         self.assertEqual(self.env["sale.report"].with_user(self.admin).search_count([]), 0)
-        # The same right works for anyone who is not Admin.
+        # The same right works for an Employee of the Sales department, on their own branch's orders.
         self.emp.group_ids = [(4, self.env.ref("sales_team.group_sale_manager").id)]
         self.env.flush_all()
-        self.assertEqual(self.env["sale.order"].with_user(self.emp).search_count([("id", "=", order.id)]), 1)
+        As = self.env["sale.order"].with_user(self.emp)
+        self.assertEqual(As.search_count([("id", "=", order.id)]), 0, "Sales rights alone: no department, no orders")
+        self.emp.strategic_department_ids = [(4, self.env.ref("strategic_management.department_sales_orders").id)]
+        order.warehouse_id = self.branch
+        self.env.flush_all()
+        self.assertEqual(As.search_count([("id", "=", order.id)]), 1)
 
     # ------------------------------------------------------------------ no data by any route
     def test_every_data_method_refuses_admin(self):

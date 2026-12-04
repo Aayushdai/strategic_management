@@ -16,3 +16,4 @@ __pycache__/
 # Local tooling and tests
 
 tests/
+/graphify-out

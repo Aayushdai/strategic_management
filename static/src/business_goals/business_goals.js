@@ -17,7 +17,8 @@ const DASHBOARD = "strategic.performance.dashboard";
 const SECTIONS = {
     goals: { title: "Business Goals", description: "Keep priorities clear. See what is on track and where a decision is needed." },
     overview: { title: "Goals Overview", description: "How goals are spread across business areas." },
-    sales_finance: { title: "Sales & Finance Goals", description: "Goals for sales, profit and financial results.", area: "sales_finance" },
+    sales_finance: { title: "POS & Finance Goals", description: "Goals for POS sales, profit and financial results.", area: "sales_finance" },
+    sales_orders: { title: "Sales Goals", description: "Goals for quotations, sales orders and invoicing.", area: "sales_orders" },
     inventory_waste: { title: "Inventory & Waste Goals", description: "Goals for stock health, waste and expiry.", area: "inventory_waste" },
     purchasing: { title: "Purchasing Goals", description: "Goals for suppliers, deliveries and purchasing.", area: "purchasing" },
     people: { title: "People Goals", description: "Goals for staffing, attendance and team performance.", area: "people" },
@@ -32,7 +33,7 @@ const NEXT_STEP = {
 };
 // Icon per business area (names from Odoo's icon font, as used in the sidebar).
 const AREA_ICONS = {
-    sales_finance: "bar_chart", inventory_waste: "inventory_2", purchasing: "shopping_cart",
+    sales_finance: "bar_chart", sales_orders: "sell", inventory_waste: "inventory_2", purchasing: "shopping_cart",
     people: "group", customers: "storefront", operations: "settings",
 };
 const formatDate = (iso) => {

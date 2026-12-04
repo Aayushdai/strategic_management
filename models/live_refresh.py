@@ -1,6 +1,6 @@
 """Notify open Strategic Management dashboards when their source data changes.
 
-The notification only names the changed areas ("pos", "purchase", "inventory",
+The notification only names the changed areas ("pos", "sales", "purchase", "inventory",
 "strategic", "people"); it carries no business figures. Each dashboard re-fetches its
 data through the normal RPC so the requesting user's access rights, record
 rules and branch restrictions are applied as usual.
@@ -120,6 +120,22 @@ class PurchaseOrderLine(models.Model):
 
     def _live_refresh_area(self, vals=None):
         return "purchase"
+
+
+class SaleOrder(models.Model):
+    _name = "sale.order"
+    _inherit = ["sale.order", "strategic.live.refresh.mixin"]
+
+    def _live_refresh_area(self, vals=None):
+        return "sales"
+
+
+class SaleOrderLine(models.Model):
+    _name = "sale.order.line"
+    _inherit = ["sale.order.line", "strategic.live.refresh.mixin"]
+
+    def _live_refresh_area(self, vals=None):
+        return "sales"
 
 
 class PosOrder(models.Model):

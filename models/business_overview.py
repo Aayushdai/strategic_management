@@ -563,6 +563,9 @@ class StrategicPerformanceDashboardBusinessOverview(models.AbstractModel):
                 self.env.user.has_group("strategic_management.group_strategic_head_office_manager")
                 or self.env.user.has_group("strategic_management.group_strategic_branch_manager")):
             return False
+        # Sales order lists are not branch-restricted for anyone but Admin, so only Head Office may open them.
+        if model in ("sale.order", "sale.order.line") and not self.env.user.has_group("strategic_management.group_strategic_head_office_manager"):
+            return False
         try:
             self.env[model].check_access("read")
         except AccessError:

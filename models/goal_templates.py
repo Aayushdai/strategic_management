@@ -497,7 +497,38 @@ CAFE_TEMPLATES = [
                "(Inventory > Operations > Replenishment) for each product you must not run out of.",
     },
 ]
-TEMPLATES = TEMPLATES + INVENTORY_TEMPLATES + SALES_TEMPLATES + CAFE_TEMPLATES
+# Sales app (quotations and sales orders), measured by services/kpi_sources/sales.py; branch = the order's warehouse.
+_SALES_APP = ["sales"]
+SALES_ORDER_TEMPLATES = [
+    {
+        "key": "sales_orders_value", "group": "Sales orders", "title": "Grow confirmed sales orders",
+        "description": "Sales orders confirmed in the period reach at least a value, excluding tax.",
+        "measure": "sales_confirmed_amount", "rule": "at_least", "kind": "money", "target_label": "Confirmed sales of at least",
+        "apps": _SALES_APP, "status": "available",
+        "how": "Adds up sales orders confirmed in the period (Sales app), excluding tax, converted to the company currency "
+               "on the order date. Cancelled orders and open quotations are left out; a period with none confirmed is zero.",
+    },
+    {
+        "key": "sales_quotation_win", "group": "Sales orders", "title": "Win more quotations",
+        "description": "At least a percentage of the period's quotations are confirmed.",
+        "measure": "sales_quotation_win_pct", "rule": "floor", "kind": "percent", "target_label": "Quotations won at least (%)",
+        "apps": _SALES_APP, "status": "available",
+        "how": "Of the quotations dated in the period, confirmed ones are won; cancelled ones and those past their expiration "
+               "date while still open are lost. Quotations still open and not expired are not counted yet.",
+    },
+    {
+        "key": "sales_to_invoice", "group": "Sales orders", "title": "Keep uninvoiced sales low",
+        "description": "Confirmed sales not yet invoiced stay below an amount.",
+        "measure": "sales_amount_to_invoice", "rule": "ceiling", "kind": "money", "target_label": "Still to invoice at most",
+        "apps": _SALES_APP, "status": "available",
+        "how": "Odoo's untaxed amount still to invoice on confirmed orders, following each product's invoicing policy "
+               "(ordered or delivered quantities). Odoo keeps only the current state, so the result is what is still to invoice today on "
+               "orders confirmed by the end of the period.",
+    },
+]
+for _template in SALES_ORDER_TEMPLATES:
+    _template["area"] = "sales_orders"
+TEMPLATES = TEMPLATES + INVENTORY_TEMPLATES + SALES_TEMPLATES + CAFE_TEMPLATES + SALES_ORDER_TEMPLATES
 TEMPLATE_BY_KEY = {template["key"]: template for template in TEMPLATES}
 TEMPLATE_AREAS = {template["area"] for template in TEMPLATES}
 

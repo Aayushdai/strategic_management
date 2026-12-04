@@ -10,10 +10,11 @@ import { user } from "@web/core/user";
 import { useService } from "@web/core/utils/hooks";
 import { useSetupAction } from "@web/search/action_hook";
 import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
-import { NAVIGATION_ITEMS, SIDEBAR_PRIMARY, SIDEBAR_MORE, HEAD_OFFICE_PEOPLE_TABS, HEAD_OFFICE_SIDEBAR_MORE, BRANCH_SIDEBAR, ADMIN_SIDEBAR, EMPLOYEE_SIDEBAR, BRANCH_SIDEBAR_MORE, PERIOD_PRESETS, PAGE_SIZE, DATA_CHANGED, LIVE_REFRESH_DEBOUNCE_MS, LIVE_REFRESH_POLL_MS } from "./constants";
+import { NAVIGATION_ITEMS, SIDEBAR_PRIMARY, SIDEBAR_MORE, HEAD_OFFICE_PEOPLE_TABS, HEAD_OFFICE_SIDEBAR_MORE, BRANCH_SIDEBAR, ADMIN_SIDEBAR, EMPLOYEE_SIDEBAR, BRANCH_SIDEBAR_MORE, PERIOD_PRESETS, PAGE_SIZE, DATA_CHANGED, LIVE_REFRESH_DEBOUNCE_MS, LIVE_REFRESH_POLL_MS, PAGE_APP_SOURCES } from "./constants";
 import { inboxPage } from "./pages/inbox/inbox";
 import { salesPage } from "./pages/sales/sales";
 import { purchasingPage } from "./pages/purchasing/purchasing";
+import { salesOrdersPage } from "./pages/sales_orders/sales_orders";
 import { inventoryPage } from "./pages/inventory/inventory";
 import { branchesPage } from "./pages/branches/branches";
 import { peoplePage } from "./pages/people/people";
@@ -154,6 +155,9 @@ export class StrategicNavigationShell extends Component {
             inventoryProductId: "all",
             purchasingData: null,
             purchasingLoading: false,
+            salesOrdersData: null,
+            salesOrdersLoading: false,
+            salesOrdersLoadedAt: null,
             branchesData: null,
             branchesLoading: false,
             peopleData: null,
@@ -204,6 +208,7 @@ export class StrategicNavigationShell extends Component {
             areaGoals: {},
         });
         this.purchasingRequestId = 0;
+        this.salesOrdersRequestId = 0;
         this.branchesRequestId = 0;
         this.peopleRequestId = 0;
         this.liveRefreshTimer = null;
@@ -259,6 +264,7 @@ export class StrategicNavigationShell extends Component {
             sales_finance: "loadOverview",
             inventory_waste: "loadInventory",
             purchasing: "loadPurchasing",
+            sales_orders: "loadSalesOrders",
             branches: "loadBranches",
             people: "loadPeople",
             tasks_issues: "loadTasksIssues",
@@ -340,6 +346,7 @@ export class StrategicNavigationShell extends Component {
             if (this.state.activeSection === "employee_performance") { await this.loadPerformanceOverview(); }
             if (this.state.activeSection === "employee_management" && this.state.employeeDetail) { await this.loadEmployeePerformance(this.state.employeeDetail.employee.id); }
             if (this.state.activeSection === "purchasing") { await this.loadPurchasing(); }
+            if (this.state.activeSection === "sales_orders") { await this.loadSalesOrders(); }
             if (this.state.activeSection === "branches") { await this.loadBranches(); }
             if (this.state.activeSection === "people") { await this.loadPeople(); }
             if (this.state.activeSection === "tasks_issues") { await this.loadTasksIssues(); }
@@ -392,7 +399,7 @@ export class StrategicNavigationShell extends Component {
             // Without a valid branch assignment the server refuses branch data; nothing is requested.
             return;
         }
-        if (["sales_finance", "inventory_waste", "purchasing"].includes(sectionId)) {
+        if (["sales_finance", "sales_orders", "inventory_waste", "purchasing"].includes(sectionId)) {
             this.loadAreaGoals(sectionId);
         }
         if (sectionId === "overview") {
@@ -451,6 +458,9 @@ export class StrategicNavigationShell extends Component {
         if (sectionId === "purchasing") {
             return this.loadPurchasing();
         }
+        if (sectionId === "sales_orders") {
+            return this.loadSalesOrders();
+        }
         if (sectionId === "branches") {
             return this.loadBranches();
         }
@@ -478,6 +488,10 @@ export class StrategicNavigationShell extends Component {
             return item.context ? this.action.doAction(item.action, { additionalContext: item.context }) : this.action.doAction(item.action);
         }
         return this.selectSection(item.id);
+    }
+
+    get appSources() {
+        return PAGE_APP_SOURCES;
     }
 
     get isBranchManager() {
@@ -586,7 +600,9 @@ export class StrategicNavigationShell extends Component {
 
     get sidebarMore() {
         if (this.state.navContext?.role === "employee") {
-            return (this.state.employeeContext?.departments || []).map((department) => ({ id: `department_${department.code}`, label: department.name }));
+            return (this.state.employeeContext?.departments || []).map((department) => ({
+                // The Sales department opens the Sales page itself; the server keeps it to the Employee's branch.
+                id: department.code === "sales_orders" ? "sales_orders" : `department_${department.code}`, label: department.name }));
         }
         if (this.isAdminRole) return [];
         if (this.state.navContext?.role === "head_office") return HEAD_OFFICE_SIDEBAR_MORE;
@@ -717,7 +733,7 @@ export class StrategicNavigationShell extends Component {
 }
 
 // Add every page's functions to the component. A name defined twice would silently replace the other, so it is refused.
-for (const page of [inboxPage, salesPage, purchasingPage, inventoryPage, branchesPage, peoplePage, employeesPage, tasksPage, reportsPage, appDependenciesPage, branchManagerPage, employeeHomePage, adminPage, kpiRequestsPage, settingsPage]) {
+for (const page of [inboxPage, salesPage, salesOrdersPage, purchasingPage, inventoryPage, branchesPage, peoplePage, employeesPage, tasksPage, reportsPage, appDependenciesPage, branchManagerPage, employeeHomePage, adminPage, kpiRequestsPage, settingsPage]) {
     for (const [name, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(page))) {
         if (name in StrategicNavigationShell.prototype) {
             throw new Error(`Strategic Management: "${name}" is defined twice in the navigation shell.`);

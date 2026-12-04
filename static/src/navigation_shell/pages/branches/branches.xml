@@ -169,7 +169,7 @@
         <div t-elif="this.state.branchOpsError and !ops" class="o_sm_br_notice" t-esc="this.state.branchOpsError"/>
         <section t-elif="ops and ops[this.state.opsTab]" class="o_sm_ops" aria-label="Branch operations">
             <nav t-if="!this.departmentCode" class="o_sm_task_filters o_sm_ops_tabs" aria-label="Branch area">
-                <button t-foreach="[['sales', 'Sales'], ['inventory', 'Inventory'], ['purchasing', 'Purchasing']]" t-as="tab" t-key="tab[0]" type="button"
+                <button t-foreach="[['sales', 'POS'], ['inventory', 'Inventory'], ['purchasing', 'Purchasing']]" t-as="tab" t-key="tab[0]" type="button"
                         t-att-class="this.state.opsTab === tab[0] ? 'is-active' : ''" t-att-aria-pressed="this.state.opsTab === tab[0] ? 'true' : 'false'"
                         t-on-click="() => this.setOpsTab(tab[0])"><t t-esc="tab[1]"/></button>
             </nav>

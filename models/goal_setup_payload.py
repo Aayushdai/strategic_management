@@ -18,8 +18,8 @@ _MONITOR_NEXT_STEP = {
 # Odoo apps that show goals above their orders (app_goal_strip.js): each shows the goals measured from it. Goals
 # measured on purchase deliveries and receipts also show on Inventory transfers, where receipts are done: the
 # goals Purchase and Inventory share. A goal not measured yet goes by its business area.
-APP_GOAL_SOURCES = {"purchase.order": "purchase", "stock.picking": "inventory", "pos.order": "pos"}
-_AREA_SOURCE = {"purchasing": "purchase", "inventory_waste": "inventory", "sales_finance": "pos"}
+APP_GOAL_SOURCES = {"purchase.order": "purchase", "stock.picking": "inventory", "pos.order": "pos", "sale.order": "sales"}
+_AREA_SOURCE = {"purchasing": "purchase", "inventory_waste": "inventory", "sales_finance": "pos", "sales_orders": "sales"}
 RECEIPT_MEASURES = {
     "purchase_average_receipt_lead_days", "purchase_on_time_delivery_count_pct", "purchase_average_delivery_delay_days",
     "supplier_on_time_delivery_pct", "purchase_mon_received", "purchase_mon_overdue", "purchase_mon_on_time", "purchase_mon_delay",

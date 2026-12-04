@@ -59,3 +59,4 @@ from . import test_achievement_reports
 from . import test_company_report
 from . import test_settings
 from . import test_cafe_measures
+from . import test_sales_orders

@@ -18,6 +18,7 @@ from . import dashboard
 from . import business_overview
 from . import business_overview_purchasing
 from . import business_overview_inventory
+from . import business_overview_sales_orders
 from . import app_dependencies
 from . import goal_setup
 from . import goal_setup_monitoring

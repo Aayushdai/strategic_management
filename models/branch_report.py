@@ -22,7 +22,7 @@ _BLOCKER_PREFIX = "Blocker: "
 _EDITABLE_STATES = ("draft", "changes_requested")
 # What the saved report shows, and whether each figure describes the period or the moment the figures were taken.
 _SUMMARY = [
-    ("Sales (period)", "sales", [("Net sales", "net_sales"), ("Completed orders", "orders"), ("Average order value", "average_order_value")]),
+    ("POS sales (period)", "sales", [("Net sales", "net_sales"), ("Completed orders", "orders"), ("Average order value", "average_order_value")]),
     ("Inventory", "inventory", [("Recorded waste (period)", "waste_cost"), ("Receipts completed (period)", "receipts_done"),
                                 ("Below minimum stock (when taken)", "low_stock_count"), ("Expiring soon (when taken)", "expiring_count")]),
     ("Purchasing", "purchasing", [("Confirmed purchases (period)", "confirmed_value"), ("Open deliveries (when taken)", "awaiting_count"),

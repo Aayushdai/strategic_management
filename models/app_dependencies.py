@@ -22,6 +22,12 @@ _APP_DEPENDENCIES = [
         "setup": "Delivery measures need confirmed purchase orders with promised dates and validated receipts. Draft receipts do not count as received stock.",
     },
     {
+        "id": "sales", "name": "Sales (Quotations & Orders)", "modules": [("sale", "Sales"), ("sale_stock", "Sales–Inventory integration")],
+        "required": True, "icon": "sell",
+        "purpose": "Quotations, confirmed sales orders, amounts still to invoice and late customer deliveries, per branch warehouse.",
+        "setup": "Set the branch warehouse on each sales order. Invoicing follows each product's invoicing policy (ordered or delivered quantities).",
+    },
+    {
         "id": "pos", "name": "Point of Sale", "modules": [("point_of_sale", "Point of Sale"), ("pos_stock", "POS–Inventory integration")],
         "required": True, "icon": "credit_card",
         "purpose": "Completed café sales, order counts, sales by product and branch, and POS lines used for recipe estimates.",

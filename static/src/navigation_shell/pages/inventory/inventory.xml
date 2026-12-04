@@ -19,6 +19,7 @@
                 <label class="o_sm_iw_filter"><span>From</span><input type="date" t-att-value="this.state.dateStart" t-on-change="this.onStartDateChanged" aria-label="Inventory start date"/></label>
                 <label class="o_sm_iw_filter"><span>To</span><input type="date" t-att-value="this.state.dateEnd" t-on-change="this.onEndDateChanged" aria-label="Inventory end date"/></label>
                 <label class="o_sm_iw_filter"><span>Branch</span><select t-att-value="this.branchSelectValue" t-on-change="this.onWarehouseChanged" aria-label="Inventory branch filter"><option t-if="!this.isBranchManager" value="all">All Branches</option><t t-foreach="(iv &amp;&amp; iv.branch_options) || []" t-as="branch" t-key="branch.id"><option t-att-value="branch.id"><t t-esc="branch.name"/></option></t></select></label>
+                <t t-call="strategic_management.AppSourceInfo" page="'inventory_waste'"/>
             </div>
         </header>
         <t t-set="invAlert" t-value="this.inventoryAlert"/>

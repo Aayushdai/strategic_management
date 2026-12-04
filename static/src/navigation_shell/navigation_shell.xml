@@ -73,6 +73,7 @@
                 <t t-elif="this.state.activeSection === 'sales_finance'"><t t-call="strategic_management.SalesPage"/></t>
 <t t-elif="this.state.activeSection === 'inventory_waste'"><t t-call="strategic_management.InventoryPage"/></t>
                 <t t-elif="this.state.activeSection === 'purchasing'"><t t-call="strategic_management.PurchasingPage"/></t>
+                <t t-elif="this.state.activeSection === 'sales_orders'"><t t-call="strategic_management.SalesOrdersPage"/></t>
 <t t-elif="this.state.activeSection === 'branches'"><t t-call="strategic_management.BranchesPage"/></t>
                 <t t-elif="this.state.activeSection === 'admin_home'"><t t-call="strategic_management.AdminOverviewPage"/></t>
                 <t t-elif="this.state.activeSection === 'admin_people'"><t t-call="strategic_management.AdminPeoplePage"/></t>
@@ -106,6 +107,7 @@
                 t-on-click="() => this.openNavItem(item)">
             <svg class="o_sm_nav_svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     <g t-if="item.id === 'overview'"><path d="M4 13.5 6.5 5h11l2.5 8.5"/><path d="M4 13.5v6h16v-6"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/></g>
+    <g t-elif="item.id === 'sales_orders'"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></g>
     <g t-elif="item.id === 'sales_finance' or item.id === 'department_sales'"><path d="M5 20v-7M10 20V8M15 20v-9M20 20V4"/></g>
     <g t-elif="item.id === 'inventory_waste' or item.id === 'department_inventory'"><path d="m12 3 8 4.2v9.6L12 21l-8-4.2V7.2Z"/><path d="m4.3 7.3 7.7 4.1 7.7-4.1M12 11.5V21"/></g>
     <g t-elif="item.id === 'purchasing' or item.id === 'department_purchasing'"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 4h2l2.1 11.2a2 2 0 0 0 2 1.6h9.5a2 2 0 0 0 1.9-1.5L22 8H6"/></g>
@@ -135,6 +137,9 @@
             <button type="button" t-att-disabled="this.pageOf(pagerKey, pagerRows) &lt;= 1" t-on-click="() => this.setPage(pagerKey, this.pageOf(pagerKey, pagerRows) - 1)" aria-label="Previous page">‹ Prev</button>
             <button type="button" t-att-disabled="this.pageOf(pagerKey, pagerRows) >= pagerCount" t-on-click="() => this.setPage(pagerKey, this.pageOf(pagerKey, pagerRows) + 1)" aria-label="Next page">Next ›</button>
         </div>
+    </t>
+    <t t-name="strategic_management.AppSourceInfo">
+        <span class="o_sm_app_info" tabindex="0" role="img" t-att-title="this.appSources[page]" t-att-aria-label="this.appSources[page]">i</span>
     </t>
     <t t-name="strategic_management.AreaGoals">
         <section class="o_sm_area_goals" aria-label="Goals in this area">

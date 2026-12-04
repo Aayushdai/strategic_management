@@ -5,7 +5,7 @@
     <div class="o_sm_sales_finance">
         <header class="o_sm_sf_header">
             <div class="o_sm_sf_title_block">
-                <h1>Sales &amp; Finance</h1>
+                <h1>POS &amp; Finance</h1>
                 <p>Track sales performance and financial insights across your café branches.</p>
                 <span class="o_sm_sf_preview_badge">POS-backed figures where available</span>
             </div>
@@ -30,6 +30,7 @@
             </t>
         </select>
     </label>
+    <t t-call="strategic_management.AppSourceInfo" page="'sales_finance'"/>
 </div>
 </header>
         <div class="o_sm_calm">

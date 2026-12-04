@@ -36,8 +36,8 @@ _ADMIN_STATES = ("assigned", "in_progress", "changes_requested", "pending_review
 _EDITABLE_STATES = ("in_progress", "changes_requested")
 # An Admin's own proposal names the department it is for; its KPIs must read that department's data,
 # and an approved OKR lands in that department's business area.
-_DEPARTMENT_SOURCES = {"sales": ("pos", "accounting"), "inventory": ("inventory",), "purchasing": ("purchase",)}
-_DEPARTMENT_AREA = {"sales": "sales_finance", "inventory": "inventory_waste", "purchasing": "purchasing"}
+_DEPARTMENT_SOURCES = {"sales": ("pos", "accounting"), "sales_orders": ("sales",), "inventory": ("inventory",), "purchasing": ("purchase",)}
+_DEPARTMENT_AREA = {"sales": "sales_finance", "sales_orders": "sales_orders", "inventory": "inventory_waste", "purchasing": "purchasing"}
 # A request whose work an Admin holds: if they lose the role, Head Office recovers it.
 _HELD_STATES = ("in_progress", "changes_requested", "pending_review")
 # Calculations an Admin can propose: the engine can run them and they need no product record, which Admin cannot read.
@@ -429,7 +429,7 @@ class StrategicKpiWorkRequest(models.Model):
             raise ValidationError("Choose KPI or OKR.")
         department = self.env["strategic.department"].sudo().browse(int(values.get("department_id") or 0)).exists()
         if not department or department.code not in _DEPARTMENT_SOURCES:
-            raise ValidationError("Choose the department this is for: Sales, Inventory or Purchasing.")
+            raise ValidationError("Choose the department this is for: POS, Sales, Inventory or Purchasing.")
         scope = values.get("scope") or "all"
         if scope not in ("all", "selected"):
             raise ValidationError("Choose all branches or selected branches.")

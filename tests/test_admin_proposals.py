@@ -43,7 +43,7 @@ class TestAdminProposals(TransactionCase):
 
     def test_admin_starts_writes_and_head_office_approves_a_kpi(self):
         row, request = self._start()
-        self.assertEqual((row["state"], row["origin"], row["department"], row["can_edit_proposal"]), ("in_progress", "admin", "Sales", True))
+        self.assertEqual((row["state"], row["origin"], row["department"], row["can_edit_proposal"]), ("in_progress", "admin", "POS", True))
         heads = {r["id"] for r in self.Request.with_user(self.head).get_work_requests()["requests"]}
         self.assertNotIn(request.id, heads, "Head Office does not see a proposal the Admin is still writing")
         request.with_user(self.admin).save_proposal(self.KPI, True)

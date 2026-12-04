@@ -187,7 +187,7 @@
                         <option value="" t-att-selected="!as.department_id">Choose a department</option>
                         <option t-foreach="(this.state.adminRequests and this.state.adminRequests.departments) or []" t-as="department" t-key="department.id" t-att-value="department.id"
                                 t-att-selected="department.id == as.department_id" t-esc="department.name"/></select>
-                        <small>Its KPIs must use this department's data: Sales (POS or accounting), Inventory, or Purchasing.</small></label>
+                        <small>Its KPIs must use this department's data: POS (POS or accounting), Sales (sales orders), Inventory, or Purchasing.</small></label>
                     <label>Branches<select t-on-change="(ev) => { as.scope = ev.target.value; }">
                         <option value="all" t-att-selected="as.scope === 'all'">All branches</option>
                         <option value="selected" t-att-selected="as.scope === 'selected'">Selected branches</option></select></label>
