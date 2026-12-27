@@ -144,7 +144,8 @@ class ResUsers(models.Model):
 
     def _get_default_warehouse_id(self):
         # New sales orders (and other warehouse defaults) start on the branch of a Branch Manager or Employee.
-        if self.has_group("strategic_management.group_strategic_employee") and not self.has_group("strategic_management.group_strategic_head_office_manager"):
+        # A sales order with no salesperson calls this on an empty recordset; has_group needs exactly one user.
+        if len(self) == 1 and self.has_group("strategic_management.group_strategic_employee") and not self.has_group("strategic_management.group_strategic_head_office_manager"):
             branch = self._strategic_access_branch()
             if branch and branch.company_id == self.env.company:
                 return branch

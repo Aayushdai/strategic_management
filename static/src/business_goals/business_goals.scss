@@ -331,7 +331,7 @@
 /* Business Overview design: the app's dark purple sidebar with purple accents, white cards on a light workspace.
    Scoped to the Business Goals client action; the navigation shell pages keep their own look. */
 .o_sm_business_goals {
-    --sm-orange: #6f5bd3;
+    --sm-orange: #635bff;
     --sm-orange-ink: #4f3fa8;
     --sm-navy: #1d2340;
     --sm-workspace: #f7f7f9;
@@ -339,13 +339,13 @@
 
     /* sidebar */
     /* Same sidebar as the rest of Strategic Management (navigation_shell.scss). */
-    .o_sm_bg_sidebar { position: relative; flex-basis: 236px; width: 236px; padding: 16px 10px 12px 14px; background: linear-gradient(180deg, #3d2d68 0%, #33265a 100%); border-right: 0; color: #fff; }
+    .o_sm_bg_sidebar { position: relative; flex-basis: 236px; width: 236px; padding: 16px 10px 12px 14px; background: linear-gradient(180deg, #5546e8 0%, #33265a 100%); border-right: 0; color: #fff; }
     .o_sm_bg_brand { gap: 10px; padding: 2px 8px 18px; color: #fff; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
     .o_sm_bg_sidebar nav { gap: 3px; }
     .o_sm_bg_nav { min-height: 38px; gap: 11px; padding: 0 12px; border-radius: 8px; color: rgba(255, 255, 255, .86); font-size: 13.5px; }
     .o_sm_bg_nav i { color: rgba(255, 255, 255, .86); font-size: 15px; }
     .o_sm_bg_nav:hover { background: rgba(255, 255, 255, .08); color: #fff; }
-    .o_sm_bg_nav:focus-visible { outline: 2px solid #c9bdf5; }
+    .o_sm_bg_nav:focus-visible { outline: 2px solid #c1c9d2; }
     .o_sm_bg_nav.active { background: rgba(255, 255, 255, .16); color: #fff; font-weight: 650; }
     .o_sm_bg_nav.active i { color: #fff; }
 
@@ -474,12 +474,12 @@
         &.is-small { height: 34px; }
     }
     .o_sm_bg_tl_bar { position: relative; display: flex; flex: 1 1 0; align-items: flex-end; min-width: 3px; max-width: 42px; height: 100%; padding: 0; border: 0; border-radius: 3px 3px 0 0; background: transparent; cursor: pointer;
-        > span { display: block; width: 100%; min-height: 0; border-radius: 3px 3px 0 0; background: #b9acee; transition: background .12s; }
-        &:hover > span, &:focus-visible > span { background: #6f5bd3; }
+        > span { display: block; width: 100%; min-height: 0; border-radius: 3px 3px 0 0; background: #c1c9d2; transition: background .12s; }
+        &:hover > span, &:focus-visible > span { background: #635bff; }
         &:hover, &:focus-visible { background: #f3f0fc; }
         &.is-selected { background: #e6e0fa; > span { background: #5a46b8; } }
         &.is-zero > span { height: 2px !important; background: #d7dae3; }
-        &.is-negative > span { background: #e86a5a; }
+        &.is-negative > span { background: #df1b41; }
         /* No data (e.g. no orders for an average): a dashed marker, never a zero bar. */
         &.is-empty > span { height: 7px !important; border: 1px dashed #c3c7d3; border-bottom: 0; background: transparent; }
         &.is-future { cursor: default; > span { height: 100% !important; background: repeating-linear-gradient(135deg, #f4f5f8 0 3px, transparent 3px 6px); } }
@@ -490,7 +490,7 @@
     }
     .o_sm_bg_tl_snapshot { display: inline-flex; align-items: center; gap: 10px; padding: 6px 12px; border: 1px solid #e2dcf7; border-radius: 8px; background: #f6f3fd; color: #3f3290; font-size: 12.5px; cursor: pointer;
         span { font-weight: 600; } strong { color: #1d2340; }
-        &:hover, &.is-selected { border-color: #6f5bd3; }
+        &:hover, &.is-selected { border-color: #635bff; }
     }
 
     .o_sm_bg_tl_detail { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 2px 46px; padding: 12px 14px; border: 1px solid #e2dcf7; border-radius: 10px; background: #faf8fe; }

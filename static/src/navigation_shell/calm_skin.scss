@@ -37,11 +37,13 @@ $accent-ink: #5546e8;
 #{$S} {
     // ---------------------------------------------------------------- page headers
     .o_sm_sf_header h1, .o_sm_iw_header h1, .o_sm_br_header h1, .o_sm_people_header h1, .o_sm_bm_header h1, .o_sm_req_header h1,
-    .o_sm_appdep_header h1, .o_sm_adm_header h1, .o_sm_pur_header h1 {
+    .o_sm_appdep_header h1, .o_sm_adm_header h1, .o_sm_pur_header h1, .o_sm_bm_title h1, .o_sm_section_header h1 {
         color: $ink; font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15;
     }
     .o_sm_sf_header p, .o_sm_iw_header p, .o_sm_br_header p, .o_sm_people_header p, .o_sm_bm_header p, .o_sm_req_header p,
-    .o_sm_appdep_header p, .o_sm_adm_header p, .o_sm_pur_header p { color: $muted; font-size: 14px; }
+    .o_sm_appdep_header p, .o_sm_adm_header p, .o_sm_pur_header p, .o_sm_bm_title p, .o_sm_subtitle { color: $muted; font-size: 14px; }
+    // Small label above a title, the same on every page and dialog.
+    .o_sm_bm_kicker, .o_sm_req_kicker, .o_sm_adm_kicker { color: $accent-ink; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
     // "Live data" lines: a quiet line with a green dot.
     .o_sm_pur_preview_badge, .o_sm_iw_preview_badge, .o_sm_br_live_badge, .o_sm_sf_preview_badge, .o_sm_people_preview_note, .o_sm_br_preview_note {
         display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 0; border: 0; border-radius: 0; background: none;
@@ -62,26 +64,29 @@ $accent-ink: #5546e8;
 
     // ---------------------------------------------------------------- panels
     .o_sm_sf_panel, .o_sm_iw_panel, .o_sm_br_panel, .o_sm_people_panel, .o_sm_pur_panel, .o_sm_bm_card, .o_sm_req_card,
-    .o_sm_report_section, .o_sm_area_goals {
+    .o_sm_report_section, .o_sm_area_goals, .o_sm_adm_panel, .o_sm_adm_card, .o_sm_set_card, .o_sm_cfg_card {
         border: 1px solid $line; border-radius: 10px; background: #fff; box-shadow: none;
     }
     .o_sm_sf_panel_heading h2, .o_sm_iw_panel_heading h2, .o_sm_br_panel_heading h2, .o_sm_people_panel_heading h2, .o_sm_pur_panel_heading h2,
-    .o_sm_bm_card_head h2, .o_sm_req_card_head h2, .o_sm_area_goals_head h2 {
+    .o_sm_bm_card_head h2, .o_sm_req_card_head h2, .o_sm_area_goals_head h2, .o_sm_adm_panel > header h2, .o_sm_set_card > header h2 {
         color: $ink; font-size: 15px; font-weight: 600; letter-spacing: 0;
     }
     .o_sm_sf_panel_heading p, .o_sm_iw_panel_heading p, .o_sm_br_panel_heading p, .o_sm_people_panel_heading p, .o_sm_bm_card_head p,
-    .o_sm_iw_panel_note, .o_sm_people_panel_note, .o_sm_pur_panel_sub { color: $muted; font-size: 13px; }
+    .o_sm_iw_panel_note, .o_sm_people_panel_note, .o_sm_pur_panel_sub, .o_sm_set_card > header p { color: $muted; font-size: 13px; }
 
     // ---------------------------------------------------------------- figure cards (the summary rows)
     @include calm-ledger-cards;
 
     // ---------------------------------------------------------------- tables
-    .o_sm_pur_table, .o_sm_task_table, .o_sm_sf_table, .o_sm_iw_table, .o_sm_req_table {
+    .o_sm_pur_table, .o_sm_task_table, .o_sm_sf_table, .o_sm_iw_table, .o_sm_req_table, .o_sm_adm_table, .o_sm_people_table {
         color: $ink; font-size: 13px;
         th { padding: 8px 10px 8px 0; border-bottom: 1px solid $line; background: transparent; color: $muted; font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
-        td { padding: 11px 10px 11px 0; border-bottom: 1px solid $line-soft; color: $ink; font-size: 13px; }
+        // border-top: 0 so tables that drew rules on top don't show double lines.
+        td { padding: 11px 10px 11px 0; border-top: 0; border-bottom: 1px solid $line-soft; color: $ink; font-size: 13px; }
+        tbody tr:last-child td { border-bottom: 0; }
         tbody tr:hover td { background: $page; }
     }
+    .o_sm_adm_table th:first-child, .o_sm_adm_table td:first-child { padding-left: 12px; }
 
     // ---------------------------------------------------------------- soft badges (Stripe-like)
     .o_sm_pur_status, .o_sm_br_status, .o_sm_area_goal_status, .o_sm_task_status, .o_sm_people_task_status, .o_sm_iw_status,
@@ -129,6 +134,62 @@ $accent-ink: #5546e8;
         &:hover { background: $page; }
         &.is-primary { border-color: $accent; background: $accent; color: #fff; &:hover { background: $accent-ink; } }
     }
+    // Admin, Settings and request buttons: same size and shape (their own colour variants stay).
+    .o_sm_adm_btn, .o_sm_set_btn, .o_sm_req_btn {
+        min-height: 32px; padding: 0 12px; border-radius: 6px; font-size: 13px; font-weight: 500;
+        &.is-primary { border-color: $accent; background: $accent; color: #fff; &:hover:not(:disabled) { background: $accent-ink; } }
+    }
+
+    // ---------------------------------------------------------------- shared palette for pages that read variables
+    --sm-home-purple: #{$accent};
+    --sm-home-navy: #{$ink};
+    --sm-home-muted: #{$muted};
+    --sm-home-border: #{$line};
+    .o_sm_admin { --adm-ink: #{$ink}; --adm-muted: #{$muted}; --adm-line: #{$line}; --adm-purple: #{$accent}; --adm-purple-soft: #eeedff; }
+
+    // ---------------------------------------------------------------- page frame: one background and one margin on every page
+    .o_sm_workspace { padding: 24px 28px 32px; background: $page; }
+    .o_sm_workspace > :is(.o_sm_calm, .o_sm_sales_finance, .o_sm_purchasing_ui, .o_sm_inventory_waste, .o_sm_branches_ui, .o_sm_requests,
+        .o_sm_bm, .o_sm_admin, .o_sm_people_ui, .o_sm_appdep_page) { gap: 20px; padding: 0; }
+    .o_sm_people_tabs { margin: 0 0 20px; padding-top: 0; }
+    @media (max-width: 760px) { .o_sm_workspace { padding: 16px 14px 24px; } }
+
+    // ---------------------------------------------------------------- tabs: underline tabs and segmented tabs, as on Purchasing
+    .o_sm_people_tabs { gap: 22px; border-bottom-color: $line; }
+    .o_sm_people_tab { padding: 0 0 10px; color: $muted; font-size: 14px; font-weight: 500;
+        &:hover { color: $ink; }
+        &.is-active { border-bottom-color: $accent; color: $accent-ink; }
+    }
+    .o_sm_adm_tabs, .o_sm_set_tabs { display: inline-flex; gap: 0; padding: 2px; border: 0; border-radius: 6px; background: $line-soft; }
+    .o_sm_adm_tab, .o_sm_set_tabs button { height: 28px; padding: 0 12px; border-radius: 5px; background: transparent; box-shadow: none; color: $muted; font-size: 13px; font-weight: 500;
+        &:hover { color: $ink; }
+        &.is-active, &.is-on { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); color: $ink; }
+    }
+
+    // ---------------------------------------------------------------- small figure cards: employee home, employee performance, branch operations
+    .o_sm_emp_cards, .o_sm_perf_cards, .o_sm_ops_cards { display: grid; width: 100%; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+    :is(.o_sm_emp_cards, .o_sm_perf_cards, .o_sm_ops_cards) > article {
+        display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 18px 20px; border: 1px solid $line; border-radius: 10px; background: #fff;
+        small { color: $muted; font-size: 13px; font-weight: 500; }
+        strong { color: $ink; font-size: 24px; font-weight: 600; line-height: 1.25; }
+        span { color: $muted; font-size: 12px; }
+        &.is-warn strong { color: #b3093c; }
+    }
+
+    // ---------------------------------------------------------------- Admin overview cards: the same figure card as everywhere else
+    .o_sm_adm_card { gap: 4px; min-height: 0; padding: 18px 20px; transition: border-color .12s ease, box-shadow .12s ease;
+        &::before { display: none; }
+        &:hover { border-color: #c1c9d2; box-shadow: 0 2px 6px rgba(26, 31, 54, .06); transform: none; }
+        strong { color: $ink; font-size: 24px; font-weight: 600; }
+        small { color: $muted; font-size: 12px; }
+    }
+    .o_sm_adm_card_label { color: $muted; font-size: 13px; font-weight: 500; }
+    .o_sm_adm_panel, .o_sm_set_card { padding: 18px 20px; }
+
+    // ---------------------------------------------------------------- Settings controls in the accent
+    .o_sm_set_switch.is-on span { background: $accent; }
+    .o_sm_set_switch.is-on em { color: $accent-ink; }
+    .o_sm_set_fields :is(input, select):focus, .o_sm_set_number input:focus, .o_sm_adm_search input:focus { border-color: $accent; box-shadow: 0 0 0 3px rgba(99, 91, 255, .15); }
 }
 
 // ---------------------------------------------------------------- Business Goals (its own full screen)
@@ -166,4 +227,75 @@ $BG: ".o_sm_business_goals.o_sm_business_goals.o_sm_business_goals";
         &.is-neutral { background: $line-soft; color: $body !important; }
     }
     .o_sm_bg_area_icon { border-radius: 8px; background: #eeedff; color: $accent; }
+}
+
+// ---------------------------------------------------------------- KPI dashboards (Head Office, Branch, Employee: their own full screens)
+$D: ":is(.o_spm_head_office_dashboard, .o_spm_branch_dashboard, .o_spm_employee_dashboard)";
+#{$D}#{$D}#{$D} {
+    padding: 24px 28px 32px; background: $page; color: $ink;
+
+    // Header: same title, intro and label as the shell pages.
+    .o_spm_dashboard_intro h1, .o_spm_branch_header h1, .o_spm_employee_header h1 {
+        margin: 6px 0 8px; color: $ink; font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15;
+    }
+    .o_spm_dashboard_intro p, .o_spm_branch_header p, .o_spm_employee_header p { color: $muted; font-size: 14px; }
+    .o_spm_dashboard_period_caption { color: $muted; font-size: 12px; font-weight: 500; }
+    .o_spm_dashboard_eyebrow, .o_spm_branch_eyebrow, .o_spm_employee_eyebrow { color: $accent-ink; font-size: 12px; font-weight: 600; letter-spacing: .06em; }
+
+    // Filters: compact white fields, accent button.
+    .o_spm_dashboard_filters, .o_spm_branch_filters { border: 1px solid $line; border-radius: 10px; box-shadow: none; }
+    .o_spm_dashboard_filters label span, .o_spm_branch_filters label, .o_spm_employee_filters label { color: $muted; font-size: 12px; font-weight: 500; }
+    .o_spm_dashboard_filters input, .o_spm_branch_filters input, .o_spm_employee_filters input {
+        min-height: 32px; padding: 0 10px; border: 1px solid $line; border-radius: 6px; background: #fff; color: $ink; font-size: 13px;
+        &:focus { border-color: $accent; outline: 0; box-shadow: 0 0 0 3px rgba(99, 91, 255, .15); }
+    }
+    .o_spm_refresh_button, .o_spm_branch_refresh, .o_spm_employee_refresh {
+        min-height: 32px; padding: 0 12px; border-radius: 6px; background: $accent; font-size: 13px; font-weight: 500;
+        &:hover { background: $accent-ink; }
+    }
+
+    // Figure cards and panels.
+    @include calm-ledger-cards;
+    .o_spm_branch_metrics, .o_spm_employee_metrics { gap: 16px; }
+    .o_spm_branch_metric, .o_spm_employee_metric { padding: 18px 20px; border: 1px solid $line; border-radius: 10px; box-shadow: none; }
+    .o_spm_branch_metric_label, .o_spm_employee_metric_label { color: $muted; font-size: 13px; font-weight: 500;
+        i { display: none; }  // no icon tiles, as in the summary strip
+    }
+    .o_spm_branch_metric_value, .o_spm_employee_metric_value { margin: 4px 0; color: $ink; font-size: 24px; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; }
+    .o_spm_branch_metric_note, .o_spm_employee_metric_note { color: $muted; font-size: 12px; }
+    .o_spm_dashboard_panel, .o_spm_branch_panel, .o_spm_employee_panel { padding: 18px 20px; border: 1px solid $line; border-radius: 10px; box-shadow: none; }
+    .o_spm_panel_heading h2, .o_spm_branch_panel_heading h2, .o_spm_employee_panel_heading h2 { color: $ink; font-size: 15px; font-weight: 600; letter-spacing: 0; }
+    .o_spm_panel_heading p, .o_spm_branch_panel_heading p, .o_spm_employee_panel_heading p { color: $muted; font-size: 13px; }
+    .o_spm_panel_eyebrow, .o_spm_branch_panel_heading > div > span, .o_spm_employee_panel_heading > div > span { color: $muted; font-size: 11px; font-weight: 600; letter-spacing: .06em; }
+    .o_spm_text_button, .o_spm_branch_text_button, .o_spm_employee_text_button { color: $accent-ink; font-size: 13px; font-weight: 500; &:hover { color: #3b2fc4; } }
+
+    // Tables.
+    .o_spm_employee_results_table, .o_spm_branch_table, .o_spm_employee_table {
+        font-size: 13px;
+        th { padding: 8px 10px; border-bottom: 1px solid $line; background: transparent; color: $muted; font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+        td { padding: 11px 10px; border-bottom: 1px solid $line-soft; color: $ink; font-size: 13px; }
+        td:first-child strong { font-size: 13px; }
+        small { font-size: 12px; color: $muted; }
+        tbody tr:hover td { background: $page; }
+    }
+
+    // Lists and charts: readable sizes, one accent.
+    .o_spm_branch_name, .o_spm_objective_name, .o_spm_attention_item_name, .o_spm_exception_content strong, .o_spm_attention_title { font-size: 13px; }
+    .o_spm_branch_meta, .o_spm_objective_meta, .o_spm_objective_footer strong, .o_spm_attention_item_meta, .o_spm_exception_content small,
+    .o_spm_trend_month, .o_spm_trend_count, .o_spm_trend_axis_labels, .o_spm_empty_state > span:last-child { font-size: 12px; }
+    .o_spm_trend_value { color: $accent-ink; font-size: 12px; }
+    .o_spm_trend_bar, .o_spm_branch_chart_bar, .o_spm_employee_chart_bar { background: $accent; box-shadow: none; }
+    .o_spm_progress_fill, .o_spm_progress_fill--branch { background: $accent; }
+    .o_spm_branch_row { border-radius: 8px; background: #fff; border-color: $line-soft; &:hover { border-color: #c1c9d2; background: $page; } }
+
+    // Status badges: the same soft badges as the shell pages.
+    .o_spm_status_badge, .o_spm_branch_badge, .o_spm_employee_badge, .o_spm_primary_tag {
+        padding: 2px 7px; border-radius: 4px; background: $line-soft; color: $body; font-size: 12px; font-weight: 600; line-height: 1.4; text-transform: none;
+    }
+    [class*="_badge--achieved"], [class*="_badge--approved"] { background: #d7f7c2; color: #05690d; }
+    [class*="_badge--almost-met"], [class*="_badge--pending-review"], [class*="_badge--returned"] { background: #fcedb9; color: #983705; }
+    [class*="_badge--not-achieved"], [class*="_badge--overdue"], [class*="_badge--data-quality-issue"] { background: #ffe7ea; color: #b3093c; }
+    [class*="_badge--exceeded"], .o_spm_primary_tag { background: #e8e6ff; color: #4535c9; }
+
+    @media (max-width: 640px) { padding: 16px 14px 24px; }
 }

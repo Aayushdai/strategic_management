@@ -46,7 +46,7 @@
 // Settings: configuration links grouped by purpose, one colour per group.
 .o_sm_navigation_shell .o_sm_cfg { display: flex; flex-direction: column; gap: 1.75rem; margin-top: 1.5rem; }
 .o_sm_navigation_shell .o_sm_cfg_group {
-    --cfg-ink: #5b47c9; --cfg-soft: #efecfd; --cfg-line: #d9d2fb;
+    --cfg-ink: #5546e8; --cfg-soft: #eeedff; --cfg-line: #d9d2fb;
     &.is-kpi { --cfg-ink: #1f6fd1; --cfg-soft: #e7f1fd; --cfg-line: #c8ddf8; }
     &.is-operations { --cfg-ink: #1e8a55; --cfg-soft: #e5f6ec; --cfg-line: #c4e9d3; }
     &.is-access, &.is-sales { --cfg-ink: #b5650d; --cfg-soft: #fdf1e2; --cfg-line: #f5d9b5; }
@@ -92,7 +92,7 @@
 }
 .o_sm_navigation_shell .o_sm_rep_icon {
     display: inline-flex; flex: 0 0 2.4rem; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; border-radius: .65rem;
-    background: #efecfd; color: #5b47c9;
+    background: #eeedff; color: #5546e8;
     svg { width: 1.2rem; height: 1.2rem; }
     &.is-blockers { background: #fdf1e2; color: #b5650d; }
 }

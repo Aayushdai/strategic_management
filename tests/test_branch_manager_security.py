@@ -395,3 +395,8 @@ class TestEmployeeKpiAccess(StrategyFixture):
         menus = self.env["ir.ui.menu"].with_user(self.emp_user).load_menus(False)
         for xmlid in ("menu_strategic_management_technical", "menu_strategic_kpi_definition", "menu_strategic_kpi_target"):
             self.assertNotIn(self.env.ref("strategic_management.%s" % xmlid).id, menus, xmlid)
+
+    def test_default_warehouse_without_salesperson(self):
+        # A new sales order with no salesperson asks an empty user for its warehouse; it must not crash.
+        warehouse = self.env["res.users"]._get_default_warehouse_id()
+        self.assertEqual(warehouse, self.env["res.users"].browse()._get_default_warehouse_id())

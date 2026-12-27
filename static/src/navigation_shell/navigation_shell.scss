@@ -1,7 +1,7 @@
 .o_sm_navigation_shell {
     --sm-sidebar-width: 16rem;
-    --sm-purple: #714b67;
-    --sm-purple-soft: #eee7f1;
+    --sm-purple: #635bff;
+    --sm-purple-soft: #eeedff;
     --sm-text: #212529;
     --sm-muted: #667085;
     --sm-border: #e3e7ed;
@@ -42,7 +42,7 @@
 
     .o_sm_section_header { margin-bottom: 1rem; }
     .o_sm_section_placeholder { display: flex; min-height: 50vh; align-items: center; justify-content: center; flex-direction: column; padding: 2rem; text-align: center; }
-    .o_sm_placeholder_icon { display: flex; width: 4rem; height: 4rem; align-items: center; justify-content: center; border-radius: 50%; background: #eee7f1; color: #714b67; font-size: 1.6rem; }
+    .o_sm_placeholder_icon { display: flex; width: 4rem; height: 4rem; align-items: center; justify-content: center; border-radius: 50%; background: #eeedff; color: #635bff; font-size: 1.6rem; }
     .o_sm_section_placeholder h2 { margin: .9rem 0 .4rem; color: #101828; font-size: 1.25rem; }
     .o_sm_section_placeholder p { max-width: 30rem; color: #667085; line-height: 1.6; }
 }
@@ -105,7 +105,7 @@
 
 /* Semantic inline SVGs: do not depend on an icon font being loaded. */
 .o_sm_navigation_shell .o_sm_nav_svg { display: block; flex: 0 0 1.1rem; width: 1.1rem; height: 1.1rem; color: #667085; }
-.o_sm_navigation_shell .o_sm_nav_item.active > .o_sm_nav_svg { color: var(--sm-purple, #714b67); }
+.o_sm_navigation_shell .o_sm_nav_item.active > .o_sm_nav_svg { color: var(--sm-purple, #635bff); }
 .o_sm_navigation_shell .o_sm_brand_svg { display: block; width: 1.25rem; height: 1.25rem; color: #fff; }
 .o_sm_navigation_shell .o_sm_iw_metric { display: flex; align-items: flex-start; gap: .7rem; min-width: 0; padding: .9rem; border: 1px solid #e5e9f0; border-radius: .55rem; background: #fff; box-shadow: 0 1px 2px #10182808; }
 
@@ -201,7 +201,7 @@
 other Odoo apps. */
 .o_sm_navigation_shell {
     --sm-sidebar-width: 234px;
-    --sm-home-purple: #6f5bd3;
+    --sm-home-purple: #635bff;
     --sm-home-navy: #1d2340;
     --sm-home-muted: #6b7189;
     --sm-home-border: #e8e9f1;
@@ -209,7 +209,7 @@ other Odoo apps. */
     .o_sm_sidebar {
         padding: 1.5rem .75rem 1rem;
         border-right: 0;
-        background: linear-gradient(180deg, #3d2d68 0%, #33265a 100%);
+        background: linear-gradient(180deg, #5546e8 0%, #33265a 100%);
         color: #fff;
     }
     .o_sm_sidebar_brand { align-items: center; gap: .55rem; margin: 0 0 1.6rem; padding: 0 .55rem; }
@@ -221,7 +221,7 @@ other Odoo apps. */
         gap: .8rem; min-height: 2.75rem; padding: .6rem .75rem; border-radius: .6rem; color: rgba(255, 255, 255, .86); font-size: .98rem;
         > .o_sm_nav_svg { flex-basis: 1.25rem; width: 1.25rem; height: 1.25rem; color: rgba(255, 255, 255, .86); }
         &:hover { background: rgba(255, 255, 255, .08); color: #fff; }
-        &:focus-visible { outline: 2px solid #c9bdf5; }
+        &:focus-visible { outline: 2px solid #c1c9d2; }
         &.active { background: rgba(255, 255, 255, .16); color: #fff; font-weight: 600; > .o_sm_nav_svg { color: #fff; } }
     }
     .o_sm_navigation_more_label { margin: 1rem .75rem .25rem; color: rgba(255, 255, 255, .5); font-size: .7rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
@@ -243,7 +243,7 @@ so the shared goals table, notices and the old .o_sm_sf_* defaults stay as they 
 .o_sm_navigation_shell .o_sm_workspace:has(> .o_sm_sales_finance) { padding: 0; background: #f7f7fb; }
 
 .o_sm_navigation_shell .o_sm_sales_finance {
-    .o_sm_area_goal_status.is-neutral { background: #efecfb; color: #5a48b8; }
+    .o_sm_area_goal_status.is-neutral { background: #eeedff; color: #5546e8; }
     .o_sm_sf_metric { gap: .75rem; min-height: 6.6rem; padding: .95rem 1rem; border: 1px solid var(--sm-home-border); border-radius: .75rem; background: #fff; box-shadow: 0 1px 3px rgba(29, 35, 64, .04); }
 }
 
@@ -320,7 +320,7 @@ so the base .o_sm_br_* styles and the shared .o_sm_pur_* table keep their look e
     .o_sm_br_status_good { background: #e9f7ef; color: #1e7a4b; }
     .o_sm_br_status_warn { background: #fff3dc; color: #925f0b; }
     .o_sm_br_status_critical { background: #fde8e5; color: #b4321f; }
-    .o_sm_br_status_info { background: #efecfb; color: #5a48b8; }
+    .o_sm_br_status_info { background: #eeedff; color: #5546e8; }
     .is-muted { color: var(--sm-home-muted); }
 
     /* tables */
@@ -412,7 +412,7 @@ Branch Performance's operations view (.o_sm_ops) reuses the same tables, tabs an
     }
     .o_sm_task_status { display: inline-block; padding: .18rem .6rem; border-radius: 999px; background: #f1f2f6; color: #4a5069; font-size: .75rem; font-weight: 600; white-space: nowrap;
         &.is-in_progress { background: #e7efff; color: #2f5bb7; }
-        &.is-submitted { background: #efecfb; color: #5a48b8; }
+        &.is-submitted { background: #eeedff; color: #5546e8; }
         &.is-changes_requested { background: #fff3d6; color: #925f0b; }
         &.is-done { background: #e3f6ea; color: #1e7a4b; }
         &.is-cancelled { background: #f1f2f6; color: #8a90a6; text-decoration: line-through; }
@@ -422,12 +422,12 @@ Branch Performance's operations view (.o_sm_ops) reuses the same tables, tabs an
     .o_sm_task_filters { display: flex; flex-wrap: wrap; gap: .45rem;
         button { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .75rem; border: 1px solid var(--sm-home-border); border-radius: 999px; background: #fff; color: #39405a; font-size: .8rem; cursor: pointer;
             span { padding: 0 .4rem; border-radius: 999px; background: #f1f2f6; color: var(--sm-home-muted); font-size: .72rem; }
-            &.is-active { border-color: var(--sm-home-purple); background: #efecfb; color: #4b3cae; }
+            &.is-active { border-color: var(--sm-home-purple); background: #eeedff; color: #5546e8; }
         }
     }
     .o_sm_task_counts { display: flex; flex-wrap: wrap; gap: 1rem; color: var(--sm-home-muted); font-size: .85rem;
         strong { color: var(--sm-home-navy); font-size: 1.1rem; }
-        .is-warn strong { color: #b4321f; } .is-review strong { color: #5a48b8; }
+        .is-warn strong { color: #b4321f; } .is-review strong { color: #5546e8; }
     }
     .o_sm_task_form .o_sm_req_dialog_body > label, .o_sm_task_form_row > label { display: flex; flex-direction: column; gap: .3rem; color: var(--sm-home-navy); font-size: .85rem; font-weight: 600;
         small { color: var(--sm-home-muted); font-weight: 400; }
@@ -452,13 +452,13 @@ Branch Performance's operations view (.o_sm_ops) reuses the same tables, tabs an
     .o_sm_emp_table {
         .is-num { text-align: right; font-variant-numeric: tabular-nums; }
         td.is-warn { color: #b4321f; font-weight: 700; }
-        td.is-review { color: #5a48b8; font-weight: 700; }
+        td.is-review { color: #5546e8; font-weight: 700; }
     }
     .o_sm_emp_back { margin-bottom: .25rem; padding: 0; }
     .o_sm_emp_note { color: #925f0b !important; }
     .o_sm_emp_hint { color: var(--sm-home-muted); font-size: .76rem; }
-    .o_sm_task_employee { display: inline-flex; align-items: center; gap: .35rem; margin-left: auto; padding: .3rem .4rem .3rem .75rem; border-radius: 999px; background: #efecfb; color: #4b3cae; font-size: .8rem;
-        button { width: 1.4rem; height: 1.4rem; border: 0; border-radius: 50%; background: #fff; color: #4b3cae; line-height: 1; cursor: pointer; }
+    .o_sm_task_employee { display: inline-flex; align-items: center; gap: .35rem; margin-left: auto; padding: .3rem .4rem .3rem .75rem; border-radius: 999px; background: #eeedff; color: #5546e8; font-size: .8rem;
+        button { width: 1.4rem; height: 1.4rem; border: 0; border-radius: 50%; background: #fff; color: #5546e8; line-height: 1; cursor: pointer; }
     }
 }
 @media (max-width: 900px) {
@@ -498,25 +498,25 @@ Branch Performance's operations view (.o_sm_ops) reuses the same tables, tabs an
 
 .o_sm_navigation_shell .o_sm_people_tabs { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0 1.75rem; padding-top: 1rem; border-bottom: 1px solid #e3e5ee; }
 .o_sm_navigation_shell .o_sm_people_tab { margin-bottom: -1px; padding: .55rem .9rem; border: 0; border-bottom: 2px solid transparent; background: none; color: #5b6178; font-size: .9rem; font-weight: 600;
-    &:hover { color: #3d2d68; }
-    &:focus-visible { outline: 2px solid #c9bdf5; outline-offset: -2px; }
-    &.is-active { border-bottom-color: #6f5bd3; color: #3d2d68; }
+    &:hover { color: #5546e8; }
+    &:focus-visible { outline: 2px solid #c1c9d2; outline-offset: -2px; }
+    &.is-active { border-bottom-color: #635bff; color: #5546e8; }
 }
 /* Summary cards that open the records behind their number. */
 .o_sm_navigation_shell .is-drill { cursor: pointer; transition: border-color .12s, box-shadow .12s;
-    &:hover { border-color: #b9acee !important; box-shadow: 0 2px 8px rgba(61, 45, 104, .12); }
-    &:focus-visible { outline: 2px solid #6f5bd3; outline-offset: 2px; }
+    &:hover { border-color: #c1c9d2 !important; box-shadow: 0 2px 8px rgba(61, 45, 104, .12); }
+    &:focus-visible { outline: 2px solid #635bff; outline-offset: 2px; }
 }
 .o_sm_navigation_shell .o_sm_drill_option { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; padding: .85rem 1rem; border: 1px solid #e3e5ee; border-radius: .6rem; background: #fff; color: #1d2340; text-align: left;
-    span { color: #6f5bd3; font-size: .85rem; font-weight: 600; white-space: nowrap; }
-    &:hover { border-color: #b9acee; background: #f6f3fd; }
-    &:focus-visible { outline: 2px solid #6f5bd3; outline-offset: 2px; }
+    span { color: #635bff; font-size: .85rem; font-weight: 600; white-space: nowrap; }
+    &:hover { border-color: #c1c9d2; background: #f6f3fd; }
+    &:focus-visible { outline: 2px solid #635bff; outline-offset: 2px; }
 }
 
 // "← Previous screen" on the module's full-page screens (navigation_shell/back_button.js).
 .o_sm_back { display: inline-flex; align-items: center; gap: .35rem; align-self: flex-start; margin: 0 0 .6rem; padding: .3rem .7rem; border: 1px solid #dfe2ea; border-radius: .5rem; background: #fff; color: #3b4157; font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer;
-    &:hover { border-color: #c9c2f2; background: #faf9ff; color: #6f5bd3; }
-    &:focus-visible { outline: 2px solid #6f5bd3; outline-offset: 2px; } }
+    &:hover { border-color: #c1c9d2; background: #f6f8fa; color: #635bff; }
+    &:focus-visible { outline: 2px solid #635bff; outline-offset: 2px; } }
 .o_control_panel .o_sm_back_cp { flex: none; margin: 0 .35rem 0 0; }
 
 // Hide / show the sidebar: a small round button on the sidebar's edge slides it down to a slim strip, and the

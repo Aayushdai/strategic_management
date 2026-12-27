@@ -116,7 +116,7 @@
     .o_sm_sf_header { align-items: flex-start; gap: 1rem; margin: 0; }
     .o_sm_sf_header h1 { margin: 0 0 .25rem; color: var(--sm-home-navy); font-size: 1.875rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.2; }
     .o_sm_sf_header p { margin: 0 0 .5rem; color: #4a5069; font-size: .95rem; }
-    .o_sm_sf_preview_badge { padding: .2rem .65rem; border: 0; border-radius: 999px; background: #efecfb; color: #5a48b8; font-size: .75rem; font-weight: 500; }
+    .o_sm_sf_preview_badge { padding: .2rem .65rem; border: 0; border-radius: 999px; background: #eeedff; color: #5546e8; font-size: .75rem; font-weight: 500; }
     .o_sm_sf_filters { align-items: center; gap: .65rem; }
     .o_sm_sf_filter {
         gap: .45rem; min-height: 2.4rem; padding: 0 .75rem; border: 1px solid var(--sm-home-border); border-radius: .5rem; background: #fff;
@@ -146,7 +146,7 @@
     .o_sm_sf_metric_icon { flex: 0 0 2.5rem; width: 2.5rem; height: 2.5rem; border-radius: 50%; color: #fff; .o_sm_sf_ui_icon { width: 1.2rem; height: 1.2rem; stroke-width: 2; } }
     .o_sm_sf_icon_sales { background: var(--sm-home-purple); color: #fff; }
     .o_sm_sf_icon_orders { background: #4a8fe7; color: #fff; }
-    .o_sm_sf_icon_average { background: #35b56f; color: #fff; }
+    .o_sm_sf_icon_average { background: #2ab06f; color: #fff; }
     .o_sm_sf_icon_adjustments { background: #f5a524; color: #fff; }
     .o_sm_sf_metric_copy { gap: .3rem; padding: 0; }
     .o_sm_sf_metric_copy > span { overflow: hidden; color: #39405a; font-size: .875rem; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
@@ -171,7 +171,7 @@
     /* Sales Trend */
     .o_sm_sf_trend_chart { height: auto; line { stroke: #eceef4; } line.o_sm_sf_axis { stroke: #e1e3ec; } text { fill: #4a5069; font-size: 11px; } }
     .o_sm_sf_current_line { stroke: #7462d6; stroke-width: 2.6; }
-    .o_sm_sf_sales_point { fill: #6f5bd3; stroke: #fff; stroke-width: 1.5; }
+    .o_sm_sf_sales_point { fill: #635bff; stroke: #fff; stroke-width: 1.5; }
 
     /* Sales by Branch */
     .o_sm_sf_branch_rows { gap: .75rem; padding: .35rem 0 .15rem; }
@@ -184,7 +184,7 @@
         td { padding: .6rem .6rem; border-top: 1px solid #eef0f5; }
         tbody tr:first-child td { border-top: 0; }
     }
-    .o_sm_sf_product_icon { width: 1.4rem; height: 1.4rem; border: 0; border-radius: 50%; background: #efecfb; color: var(--sm-home-purple); font-size: .6rem; }
+    .o_sm_sf_product_icon { width: 1.4rem; height: 1.4rem; border: 0; border-radius: 50%; background: #eeedff; color: var(--sm-home-purple); font-size: .6rem; }
 
     /* Sales by Category */
     .o_sm_sf_donut_layout { gap: 1.4rem; min-height: 10rem; }
